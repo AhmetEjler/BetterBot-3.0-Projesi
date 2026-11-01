@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests;">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>BetterBot 2.0 — Geleceğin Discord Yönetimi</title>
+<meta name="description" content="Cyberpunk arayüz, güçlü moderasyon, akıllı otomasyon. Discord sunucunuzu bir sanat eseri gibi yönetin. BetterBot 2.0 Forge Edition.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#03060f">
+<link rel="canonical" href="https://betterbot.example.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BetterBot 2.0 — Geleceğin Discord Yönetimi">
+<meta property="og:description" content="Cyberpunk arayüz, güçlü moderasyon, akıllı otomasyon.">
+<meta property="og:image" content="banner.jpg">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a href="#main" class="skip-link">İçeriğe geç</a>
+
+<!-- SVG GLOBAL DEFS (gradient'ler için) -->
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4cc9f0"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4cc9f0"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <div class="preloader-logo-wrap">
+      <img src="logo.png" alt="" class="preloader-logo">
+      <div class="preloader-ring"></div>
+    </div>
+    <div class="preloader-line"></div>
+  </div>
+</div>
+
+<!-- ============ ARKA PLAN KATMANLARI ============ -->
+<div class="aurora" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+</div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- YENİ: Cursor Trail -->
+<canvas id="cursorTrail" aria-hidden="true"></canvas>
+
+<!-- Perspektif grid -->
+<div class="perspective-grid" aria-hidden="true"></div>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ CUSTOM CURSOR ============ -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Ana menü">
+  <div class="nav-progress" id="navProgress" aria-hidden="true"></div>
+  <div class="nav-container">
+    <a href="#" class="logo" aria-label="BetterBot ana sayfa">
+      <div class="logo-wrap">
+        <img src="logo.png" alt="BetterBot logo" width="42" height="42">
+        <div class="logo-glow" aria-hidden="true"></div>
+      </div>
+      <span>BetterBot <em>2.0</em></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#komutlar">Komutlar</a>
+      <a href="#istatistikler">İstatistikler</a>
+      <a href="#neden">Neden Biz?</a>
+      <a href="#sss">SSS</a>
+      <a href="#" class="btn-nav js-invite ripple" rel="noopener noreferrer">Sunucuna Ekle</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="hero">
+    <div class="hero-bg-overlay" aria-hidden="true"></div>
+
+    <!-- Animated orb -->
+    <div class="hero-orb" aria-hidden="true">
+      <div class="orb-core"></div>
+      <div class="orb-ring orb-ring-1"></div>
+      <div class="orb-ring orb-ring-2"></div>
+      <div class="orb-ring orb-ring-3"></div>
+    </div>
+
+    <div class="hero-container">
+      <div class="hero-content">
+
+        <div class="badge" data-reveal="badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="badge-text">v2.0.0 Forge Edition · LIVE</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="line" data-reveal="line" data-line="1">Sunucun için</span>
+          <span class="line gradient-text" data-reveal="line" data-line="2">teknolojik bir</span>
+          <span class="line" data-reveal="line" data-line="3">Discord yönetim botu.</span>
+        </h1>
+
+        <p class="hero-sub" data-reveal="sub">
+          Modern arayüz, güçlü moderasyon ve akıllı otomasyonla Discord sunucunuzu bir <strong>sanat eseri</strong> gibi yönetin.
+        </p>
+
+        <div class="hero-buttons" data-reveal="buttons">
+          <a href="#" class="btn-primary js-invite magnetic ripple" data-magnetic rel="noopener noreferrer">
+            <span>Discord'a Ekle</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#ozellikler" class="btn-secondary ripple">Özellikleri Keşfet</a>
+        </div>
+
+        <div class="hero-stats-mini" data-reveal="stats">
+          <span><b>50K+</b> sunucu</span>
+          <span class="divider" aria-hidden="true">|</span>
+          <span><b>250K+</b> kullanıcı</span>
+          <span class="divider" aria-hidden="true">|</span>
+          <span><b>99.9%</b> uptime</span>
+        </div>
+
+      </div>
+
+      <div class="hero-terminal" data-reveal="terminal">
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="terminal-title">betterbot@forge:~</div>
+            <div class="terminal-status"><span class="status-dot" aria-hidden="true"></span>online</div>
+          </div>
+          <div class="terminal-body" id="terminalBody" aria-live="polite" aria-label="Canlı terminal demosu"></div>
+        </div>
+      </div>
+    </div>
+    <a href="#ozellikler" class="scroll-hint" aria-label="Aşağı kaydır">
+      <span aria-hidden="true">↓</span>
+    </a>
+  </header>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>SLASH COMMANDS</span><span>◆</span>
+      <span>99.9% UPTIME</span><span>◆</span>
+      <span>TÜRKÇE DESTEK</span><span>◆</span>
+      <span>KVKK UYUMLU</span><span>◆</span>
+      <span>7/24 AKTİF</span><span>◆</span>
+      <span>AÇIK KAYNAK</span><span>◆</span>
+      <span>SLASH COMMANDS</span><span>◆</span>
+      <span>99.9% UPTIME</span><span>◆</span>
+      <span>TÜRKÇE DESTEK</span><span>◆</span>
+      <span>KVKK UYUMLU</span><span>◆</span>
+      <span>7/24 AKTİF</span><span>◆</span>
+      <span>AÇIK KAYNAK</span><span>◆</span>
+    </div>
+  </div>
+
+  <!-- ============ ÖZELLİKLER ============ -->
+  <section id="ozellikler" class="section">
+    <div class="section-header reveal">
+      <span class="eyebrow">— ÖZELLİKLER —</span>
+      <h2>Her Şey <span class="gradient-text">Tek Botta</span></h2>
+      <p class="section-sub">Sunucunuzu yönetmek için ihtiyacınız olan tüm araçlar, tek bir pakette.</p>
+    </div>
+    <div class="features-grid">
+      <article class="feature-card tilt reveal" style="--stagger: 0ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 2L3 7v6c0 5 3.5 9.5 9 11 5.5-1.5 9-6 9-11V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Gelişmiş Moderasyon</h3>
+        <p>Ban, kick, mute, temizle ve kanal kilitleme komutlarıyla sunucunuzu her zaman güvende tutun.</p>
+        <div class="tags"><span>/ban</span><span>/kick</span><span>/mute</span></div>
+      </article>
+
+      <article class="feature-card tilt reveal" style="--stagger: 120ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <h3>Eğlence &amp; Etkileşim</h3>
+        <p>Aşk ölçer, IQ testi, dans ve korona testi gibi eğlenceli komutlarla sohbeti canlandırın.</p>
+        <div class="tags"><span>/dans</span><span>/aşk-ölçer</span><span>/iq-test</span></div>
+      </article>
+
+      <article class="feature-card tilt reveal" style="--stagger: 240ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M8 2v4M16 2v4M3 10h18M9 14l2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Kayıt Sistemi</h3>
+        <p>Otomatik kayıt, hoş geldin sistemleri ve rol atamasıyla yeni üyeleri profesyonelce karşılayın.</p>
+        <div class="tags"><span>/kayıt</span><span>/hg-aç</span><span>/kayıt-bilgi</span></div>
+      </article>
+
+      <article class="feature-card tilt reveal" style="--stagger: 360ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+        </div>
+        <h3>Güvenlik &amp; Otomasyon</h3>
+        <p>Reklam engeli, yavaş mod, ticket ve form sistemleriyle sunucunuzu tamamen kontrol altına alın.</p>
+        <div class="tags"><span>/reklam-ac</span><span>/kilit</span><span>/ticket</span></div>
+      </article>
+
+      <article class="feature-card tilt reveal" style="--stagger: 480ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+        </div>
+        <h3>Bilgi &amp; İstatistik</h3>
+        <p>Ping, profil ve sunucu bilgi komutlarıyla anlık verilere ulaşın, her şeyden haberdar olun.</p>
+        <div class="tags"><span>/ping</span><span>/profil</span><span>/sunucu</span></div>
+      </article>
+
+      <article class="feature-card tilt reveal" style="--stagger: 600ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <h3>Hızlı &amp; Güvenilir</h3>
+        <p>Slash komutları ve düşük gecikme ile anında yanıt. %99.9 çalışma süresiyle her zaman hazır.</p>
+        <div class="tags"><span>/yardım</span><span>/davet</span><span>/platform</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- YENİ: Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path class="divider-path" d="M0,20 Q300,0 600,20 T1200,20" />
+    </svg>
+  </div>
+
+  <!-- ============ KOMUT GEZGİNİ ============ -->
+  <section id="komutlar" class="section section-alt">
+    <div class="section-header reveal">
+      <span class="eyebrow">— KOMUT GEZGİNİ —</span>
+      <h2>Tüm Komutları <span class="gradient-text">Keşfet</span></h2>
+      <p class="section-sub">Kategoriye göre filtreleyin veya arama yapın.</p>
+    </div>
+    <div class="cmd-toolbar reveal">
+      <div class="cmd-tabs" role="tablist" aria-label="Komut kategorileri">
+        <button class="cmd-tab is-active ripple" data-cat="all" role="tab" aria-selected="true">Tümü</button>
+        <button class="cmd-tab ripple" data-cat="moderasyon" role="tab" aria-selected="false">Moderasyon</button>
+        <button class="cmd-tab ripple" data-cat="eğlence" role="tab" aria-selected="false">Eğlence</button>
+        <button class="cmd-tab ripple" data-cat="kayıt" role="tab" aria-selected="false">Kayıt</button>
+        <button class="cmd-tab ripple" data-cat="güvenlik" role="tab" aria-selected="false">Güvenlik</button>
+        <button class="cmd-tab ripple" data-cat="bilgi" role="tab" aria-selected="false">Bilgi</button>
+      </div>
+      <label class="cmd-search" aria-label="Komut ara">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="cmdSearch" placeholder="Komut ara…" maxlength="40" autocomplete="off">
+      </label>
+    </div>
+    <div class="cmd-grid" id="cmdGrid"></div>
+    <p class="cmd-empty" id="cmdEmpty" hidden>Sonuç bulunamadı.</p>
+  </section>
+
+  <!-- ============ İSTATİSTİKLER ============ -->
+  <section id="istatistikler" class="stats-section">
+    <div class="stats-container">
+      <div class="stat-item reveal" style="--stagger: 0ms">
+        <h3 class="counter" data-target="50000" aria-label="50 binden fazla sunucu">0</h3>
+        <p>Sunucu</p>
+      </div>
+      <div class="stat-item reveal" style="--stagger: 150ms">
+        <h3 class="counter" data-target="250000" aria-label="250 binden fazla kullanıcı">0</h3>
+        <p>Kullanıcı</p>
+      </div>
+      <div class="stat-item reveal" style="--stagger: 300ms">
+        <h3 class="counter" data-target="80" aria-label="80 komut">0</h3>
+        <p>Komut</p>
+      </div>
+      <div class="stat-item reveal" style="--stagger: 450ms">
+        <h3>99.9<span class="pct">%</span></h3>
+        <p>Çalışma Süresi</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- YENİ: Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path class="divider-path" d="M0,20 Q300,0 600,20 T1200,20" />
+    </svg>
+  </div>
+
+  <!-- ============ NEDEN BİZ ============ -->
+  <section id="neden" class="section">
+    <div class="section-header reveal">
+      <span class="eyebrow">— FARKIMIZ —</span>
+      <h2>Neden <span class="gradient-text">BetterBot?</span></h2>
+    </div>
+    <div class="bento">
+      <article class="bento-card bento-wide glass tilt reveal" style="--stagger: 0ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="why-number" aria-hidden="true">01</div>
+        <h3>Tamamen Güvenli</h3>
+        <p>Tüm komutlar yetki kontrolü ile korunur. Kritik işlemler sadece geliştirici kararıyla sınırlıdır. KVKK ve GDPR uyumlu veri işleme.</p>
+      </article>
+      <article class="bento-card glass tilt reveal" style="--stagger: 140ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="why-number" aria-hidden="true">02</div>
+        <h3>Modern Altyapı</h3>
+        <p>Slash komutları ve Discord'un en yeni standartlarına tam uyum.</p>
+      </article>
+      <article class="bento-card glass tilt reveal" style="--stagger: 280ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="why-number" aria-hidden="true">03</div>
+        <h3>Sıfır Kurulum</h3>
+        <p>Davet edin, yetkilendirin, kullanmaya başlayın.</p>
+      </article>
+      <article class="bento-card bento-wide glass tilt reveal" style="--stagger: 420ms">
+        <div class="card-glow"></div>
+        <div class="card-border"></div>
+        <div class="why-number" aria-hidden="true">04</div>
+        <h3>Sürekli Güncel</h3>
+        <p>Forge Edition ile yeni özellikler, iyileştirmeler ve güvenlik yamaları düzenli olarak eklenir. Topluluk geri bildirimleriyle şekillenir.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- YENİ: Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path class="divider-path" d="M0,20 Q300,0 600,20 T1200,20" />
+    </svg>
+  </div>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="section section-alt">
+    <div class="section-header reveal">
+      <span class="eyebrow">— TOPLULUK —</span>
+      <h2>Kullanıcılar <span class="gradient-text">Ne Diyor?</span></h2>
+    </div>
+    <div class="testi-grid">
+      <article class="testi-card glass reveal" style="--stagger: 0ms">
+        <div class="testi-stars" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+        <p>"Moderasyon özellikleri gerçekten çok sağlam. 12.000 üyeli sunucumuzda artık spam sorunumuz kalmadı."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">DY</div>
+          <div><strong>Deniz Y.</strong><span>Sunucu Sahibi</span></div>
+        </div>
+      </article>
+      <article class="testi-card glass reveal" style="--stagger: 140ms">
+        <div class="testi-stars" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+        <p>"Arayüz gerçekten cyberpunk temasına tam oturuyor. Forge Edition güncellemeleri çok hızlı geliyor."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">MK</div>
+          <div><strong>Mert K.</strong><span>Topluluk Yöneticisi</span></div>
+        </div>
+      </article>
+      <article class="testi-card glass reveal" style="--stagger: 280ms">
+        <div class="testi-stars" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+        <p>"Kurulum gerçekten 30 saniye sürdü. Slash komutları çok sezgisel, ekibim hemen alıştı."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SA</div>
+          <div><strong>Selin A.</strong><span>Geliştirici</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="testi-note">* Yorumlar temsilidir.</p>
+  </section>
+
+  <!-- ============ SSS ============ -->
+  <section id="sss" class="section">
+    <div class="section-header reveal">
+      <span class="eyebrow">— S.S.S. —</span>
+      <h2>Sıkça Sorulan <span class="gradient-text">Sorular</span></h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>BetterBot tamamen ücretsiz mi?</summary>
+        <p>Evet. Tüm temel özellikler tamamen ücretsizdir. Gelecekte opsiyonel premium özellikler eklenebilir ancak mevcut işlevler her zaman ücretsiz kalacaktır.</p>
+      </details>
+      <details>
+        <summary>Hangi verilerimi saklıyorsunuz?</summary>
+        <p>Yalnızca botun çalışması için gerekli olan veriler: Discord Kullanıcı Kimliği, Sunucu Kimliği ve komut kullanım kayıtları. Detaylar için <a href="#" data-open-legal="privacy">Gizlilik Politikamızı</a> ve <a href="#" data-open-legal="kvkk">KVKK Aydınlatma Metnimizi</a> inceleyebilirsiniz.</p>
+      </details>
+      <details>
+        <summary>Bot'u sunucumdan nasıl çıkarırım?</summary>
+        <p>Sunucu Ayarları → Entegrasyonlar → BetterBot → Kaldır yolunu izleyerek botu silebilirsiniz. Bot çıkarıldığında sunucunuza ait tüm veriler 30 gün içinde otomatik olarak silinir.</p>
+      </details>
+      <details>
+        <summary>Discord ile resmi bir bağlantınız var mı?</summary>
+        <p>Hayır. BetterBot, Discord Inc. ile resmi olarak bağlantılı değildir. Discord Kullanım Şartları'na uygun geliştirilmiş bağımsız bir topluluk projesidir.</p>
+      </details>
+      <details>
+        <summary>Kaç yaşından itibaren kullanabilirim?</summary>
+        <p>Discord'un yaş politikası gereği 13 yaş ve üzeri kullanıcılar tarafından kullanılabilir.</p>
+      </details>
+      <details>
+        <summary>Verilerimin silinmesini talep edebilir miyim?</summary>
+        <p>Evet. KVKK md. 11 ve GDPR md. 17 kapsamında verilerinizin silinmesini talep etme hakkına sahipsiniz. Talebinizi <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> adresine iletebilirsiniz.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- YENİ: Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path class="divider-path" d="M0,20 Q300,0 600,20 T1200,20" />
+    </svg>
+  </div>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta-section">
+    <div class="cta-container glass reveal">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <h2>Sunucunu <span class="gradient-text">Yükseltmeye</span> Hazır Mısın?</h2>
+      <p>BetterBot 2.0'ı bugün sunucuna ekle, moderasyonu ve eğlenceyi profesyonel seviyeye taşı.</p>
+      <a href="#" class="btn-primary large js-invite magnetic ripple" data-magnetic rel="noopener noreferrer">
+        <span>Hemen Discord'a Ekle</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <p class="cta-note">Kredi kartı gerekmez · 30 saniyede kurulum</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer role="contentinfo">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <img src="logo.png" alt="BetterBot logo" width="32" height="32" loading="lazy">
+      <span>BetterBot <em>2.0</em></span>
+    </div>
+    <nav class="footer-links" aria-label="Hukuki linkler">
+      <a href="#" data-open-legal="privacy">Gizlilik Politikası</a>
+      <a href="#" data-open-legal="terms">Kullanım Şartları</a>
+      <a href="#" data-open-legal="kvkk">KVKK Aydınlatma</a>
+      <a href="#" data-open-legal="cookies">Çerez Politikası</a>
+      <a href="mailto:[E-POSTA ADRESİNİZ]">İletişim</a>
+    </nav>
+    <p>© 2026 BetterBot 2.0 · Tüm hakları saklıdır.</p>
+    <p class="disclaimer">
+      BetterBot, Discord Inc. ile resmi olarak bağlantılı değildir. "Discord" tescilli bir ticari markadır.<br>
+      Veri Sorumlusu: [ŞİRKET/ŞAHIS ADI] · Adres: [ADRESİNİZ] · E-posta: [E-POSTA ADRESİNİZ]
+    </p>
+  </div>
+</footer>
+
+<!-- ============ SCROLL RING ============ -->
+<div class="scroll-ring" id="scrollRing" aria-hidden="true">
+  <svg viewBox="0 0 40 40">
+    <circle class="ring-bg" cx="20" cy="20" r="16" />
+    <circle class="ring-progress" cx="20" cy="20" r="16" />
+  </svg>
+</div>
+
+<button class="back-to-top" id="backToTop" aria-label="Yukarı çık" hidden>↑</button>
+
+<!-- ============ ÇEREZ BANNER ============ -->
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-modal="false" aria-labelledby="cookieTitle" aria-describedby="cookieDesc" hidden>
+  <div class="cookie-content">
+    <h2 id="cookieTitle">🍪 Çerez Tercihleri</h2>
+    <p id="cookieDesc">Deneyiminizi iyileştirmek için çerezler kullanıyoruz. Zorunlu çerezler sitenin çalışması için gereklidir. Detaylar için <a href="#" data-open-legal="cookies">Çerez Politikası</a>.</p>
+    <div class="cookie-actions">
+      <button class="btn-cookie btn-cookie-ghost ripple" id="cookieEssential">Sadece Zorunlu</button>
+      <button class="btn-cookie btn-cookie-ghost ripple" id="cookieCustomize">Özelleştir</button>
+      <button class="btn-cookie btn-cookie-primary ripple" id="cookieAcceptAll">Tümünü Kabul Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- Çerez Özelleştirme -->
+<dialog id="cookieSettingsDialog" class="legal-dialog" aria-labelledby="cookieSetTitle">
+  <div class="dialog-header">
+    <h2 id="cookieSetTitle">Çerez Tercihlerini Özelleştir</h2>
+    <button class="dialog-close" data-close-dialog="cookieSettingsDialog" aria-label="Kapat">✕</button>
+  </div>
+  <div class="dialog-body">
+    <div class="cookie-pref">
+      <div><h3>Zorunlu Çerezler</h3><p>Site işlevselliği için gereklidir.</p></div>
+      <span class="pref-locked">Her Zaman Açık</span>
+    </div>
+    <div class="cookie-pref">
+      <div><h3>Analitik Çerezler</h3><p>Site kullanımını anonim olarak analiz eder.</p></div>
+      <label class="switch"><input type="checkbox" id="prefAnalytics"><span class="slider" aria-hidden="true"></span></label>
+    </div>
+    <div class="cookie-pref">
+      <div><h3>Pazarlama Çerezleri</h3><p>Kişiselleştirilmiş içerik için kullanılır.</p></div>
+      <label class="switch"><input type="checkbox" id="prefMarketing"><span class="slider" aria-hidden="true"></span></label>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn-cookie btn-cookie-ghost ripple" data-close-dialog="cookieSettingsDialog">İptal</button>
+      <button class="btn-cookie btn-cookie-primary ripple" id="cookieSavePrefs">Tercihleri Kaydet</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Gizlilik Politikası -->
+<dialog id="legalPrivacy" class="legal-dialog" aria-labelledby="legalPrivacyTitle">
+  <div class="dialog-header">
+    <h2 id="legalPrivacyTitle">Gizlilik Politikası</h2>
+    <button class="dialog-close" data-close-dialog="legalPrivacy" aria-label="Kapat">✕</button>
+  </div>
+  <div class="dialog-body">
+    <p><em>Son güncelleme: 1 Kasım 2026</em></p>
+    <h3>1. Veri Sorumlusu</h3>
+    <p>[ŞİRKET/ŞAHIS ADI]<br>Adres: [ADRESİNİZ]<br>E-posta: <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a></p>
+    <h3>2. Toplanan Veriler</h3>
+    <ul><li>Discord Kullanıcı Kimliği (User ID)</li><li>Discord Sunucu Kimliği (Guild ID)</li><li>Komut kullanım kayıtları (zaman damgası, komut adı)</li><li>Teknik log verileri (IP adresi hariç)</li></ul>
+    <h3>3. İşleme Amaçları ve Hukuki Sebepler</h3>
+    <p>Verileriniz GDPR md. 6(1)(b) (sözleşmenin ifası) ve md. 6(1)(f) (meşru menfaat) hukuki sebeplerine dayanılarak işlenir.</p>
+    <h3>4. Veri Paylaşımı</h3>
+    <p>Verileriniz Discord Inc. (ABD) altyapısı üzerinden işlenir. ABD'ye aktarım GDPR md. 45-46 kapsamında Standart Sözleşme Hükümleri ile yapılır. Verileriniz üçüncü taraflara satılmaz.</p>
+    <h3>5. Saklama Süresi</h3>
+    <p>Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca saklanır. Bot çıkarıldığında sunucuya ait tüm veriler 30 gün içinde silinir.</p>
+    <h3>6. Haklarınız (GDPR)</h3>
+    <ul><li>Erişim (md. 15)</li><li>Düzeltme (md. 16)</li><li>Silme (md. 17)</li><li>Kısıtlama (md. 18)</li><li>Taşınabilirlik (md. 20)</li><li>İtiraz (md. 21)</li></ul>
+    <p>Başvurularınızı <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> üzerinden iletebilirsiniz. En geç 30 gün içinde yanıtlanır.</p>
+    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+  </div>
+</dialog>
+
+<!-- Kullanım Şartları -->
+<dialog id="legalTerms" class="legal-dialog" aria-labelledby="legalTermsTitle">
+  <div class="dialog-header">
+    <h2 id="legalTermsTitle">Kullanım Şartları</h2>
+    <button class="dialog-close" data-close-dialog="legalTerms" aria-label="Kapat">✕</button>
+  </div>
+  <div class="dialog-body">
+    <p><em>Son güncelleme: 1 Kasım 2026</em></p>
+    <h3>1. Kabul</h3>
+    <p>BetterBot'u sunucunuza ekleyerek bu şartları kabul etmiş sayılırsınız.</p>
+    <h3>2. Hizmet Tanımı</h3>
+    <p>BetterBot, Discord sunucuları için moderasyon, eğlence, kayıt ve bilgi komutları sunan ücretsiz bir bottur.</p>
+    <h3>3. Discord Uyumu</h3>
+    <p>Bot, Discord Inc.'in <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Kullanım Şartları</a> ve <a href="https://discord.com/guidelines" target="_blank" rel="noopener noreferrer">Topluluk Kuralları</a>'na uygun kullanılmalıdır.</p>
+    <h3>4. Kullanıcı Yükümlülükleri</h3>
+    <ul><li>Yasa dışı faaliyetler için kullanmamak</li><li>Altyapıya zarar vermeye çalışmamak</li><li>Spam/abuse yapmamak</li><li>13 yaş altı kullanıcılarla etkileşimde bulunmamak</li></ul>
+    <h3>5. Sorumluluğun Sınırlandırılması</h3>
+    <p>BetterBot "olduğu gibi" sunulur. Dolaylı, arızi veya sonuç olarak ortaya çıkan zararlardan sorumlu tutulamaz.</p>
+    <h3>6. Fikri Mülkiyet</h3>
+    <p>BetterBot adı, logosu ve kodu ilgili hak sahiplerine aittir. "Discord" markası Discord Inc.'e aittir.</p>
+    <h3>7. Uygulanacak Hukuk</h3>
+    <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda [ŞEHİR] mahkemeleri yetkilidir.</p>
+    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+  </div>
+</dialog>
+
+<!-- KVKK -->
+<dialog id="legalKvkk" class="legal-dialog" aria-labelledby="legalKvkkTitle">
+  <div class="dialog-header">
+    <h2 id="legalKvkkTitle">KVKK Aydınlatma Metni</h2>
+    <button class="dialog-close" data-close-dialog="legalKvkk" aria-label="Kapat">✕</button>
+  </div>
+  <div class="dialog-body">
+    <p><em>6698 Sayılı Kanun md. 10 uyarınca hazırlanmıştır.</em></p>
+    <h3>1. Veri Sorumlusu</h3>
+    <p>[ŞİRKET/ŞAHIS ADI]<br>Adres: [ADRESİNİZ]<br>E-posta: <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a></p>
+    <h3>2. İşlenen Veriler</h3>
+    <ul><li>Discord User ID</li><li>Discord Guild ID</li><li>Komut kullanım kayıtları</li><li>Bot içi tanımlı roller</li></ul>
+    <h3>3. İşleme Amaçları</h3>
+    <ul><li>Bot hizmetlerinin sağlanması</li><li>Moderasyon komutlarının çalıştırılması</li><li>Sunucu ayarlarının saklanması</li><li>Hata ayıklama ve iyileştirme</li></ul>
+    <h3>4. Hukuki Sebepler</h3>
+    <p>KVKK md. 5/2-c (sözleşmenin ifası) ve md. 5/2-f (meşru menfaat).</p>
+    <h3>5. Aktarım</h3>
+    <p>Veriler Discord Inc. (ABD) altyapısı üzerinden işlenir. Yurt dışına aktarım KVKK md. 9 kapsamında açık rızanıza veya standart sözleşme hükümlerine dayanır.</p>
+    <h3>6. Saklama Süresi</h3>
+    <p>Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca.</p>
+    <h3>7. KVKK md. 11 Haklarınız</h3>
+    <ul>
+      <li>İşlenip işlenmediğini öğrenme</li>
+      <li>Bilgi talep etme</li>
+      <li>Amacını öğrenme</li>
+      <li>Üçüncü kişileri bilme</li>
+      <li>Düzeltilmesini isteme</li>
+      <li>Silinmesini isteme</li>
+      <li>Bildirilmesini isteme</li>
+      <li>İtiraz etme</li>
+      <li>Zararın giderilmesini talep etme</li>
+    </ul>
+    <h3>8. Başvuru</h3>
+    <p><a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> · En geç 30 gün içinde yanıtlanır. KVKK Kurulu'na şikayet hakkınız saklıdır.</p>
+    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+  </div>
+</dialog>
+
+<!-- Çerez Politikası -->
+<dialog id="legalCookies" class="legal-dialog" aria-labelledby="legalCookiesTitle">
+  <div class="dialog-header">
+    <h2 id="legalCookiesTitle">Çerez Politikası</h2>
+    <button class="dialog-close" data-close-dialog="legalCookies" aria-label="Kapat">✕</button>
+  </div>
+  <div class="dialog-body">
+    <h3>1. Çerez Nedir?</h3>
+    <p>Çerezler, ziyaret ettiğiniz web sitesi tarafından tarayıcınıza kaydedilen küçük metin dosyalarıdır.</p>
+    <h3>2. Kullandığımız Türler</h3>
+    <ul>
+      <li><strong>Zorunlu:</strong> Site işlevselliği için gereklidir.</li>
+      <li><strong>Analitik:</strong> Anonim kullanım analizi. Açık rıza gerekir.</li>
+      <li><strong>Pazarlama:</strong> Kişiselleştirilmiş içerik. Açık rıza gerekir.</li>
+    </ul>
+    <h3>3. Tercihlerinizi Yönetme</h3>
+    <p>Zorunlu çerezler dışındaki tüm çerezler varsayılan olarak <strong>kapalıdır</strong>.</p>
+    <h3>4. Yasal Dayanak</h3>
+    <p>Zorunlu çerezler KVKK md. 5/2-f, analitik ve pazarlama çerezleri KVKK md. 5/1 ve GDPR md. 6(1)(a) kapsamında açık rızanıza dayanır.</p>
+  </div>
+</dialog>
+
+<noscript>
+  <div class="noscript-notice">Bu sitenin interaktif özellikleri için JavaScript gereklidir.</div>
+</noscript>
+
+<script src="script.js" defer></script>
+</body>
+</html>
