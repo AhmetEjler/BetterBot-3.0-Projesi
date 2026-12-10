@@ -1,17 +1,21 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition (35 Modül)
+   BetterBot 2.0 — Full Motion Edition v2.1
    ------------------------------------------------------------
-   GÜVENLİK:
-   - Inline event handler YOK (CSP uyumlu)
-   - Kullanıcı verisi asla innerHTML ile basılmaz (XSS koruması)
-   - Tüm dış linkler noopener noreferrer
-   - localStorage sadece çerez onayı için
-   ------------------------------------------------------------
-   ERİŞİLEBİLİRLİK:
-   - prefers-reduced-motion tam destekli
-   - pointer:coarse cihazlarda ağır efektler kapanır
+   GÜNCELLEME NOTLARI (v2.1):
+   • no-js sınıfı en başta kaldırılır (CSS fallback uyumu)
+   • Magnetic butonlar CSS değişkenleriyle çalışır (--mx/--my) → hover çakışması YOK
+   • Tilt kartlar CSS değişkenleriyle çalışır (--rx/--ry/--tz) → hover çakışması YOK
+   • Parallax sadece title ve orb'a uygulanır (reveal ile çakışmaz)
+   • Divider'lar reduced-motion'da da çizilir (önceden görünmüyordu)
+   • Preloader reduced-motion'da hızlı kapanır
+   • Typewriter metin "flash"ı düzeltildi (metin hemen temizlenir, sonra yazılır)
    ============================================================ */
 'use strict';
+
+/* ============================================================
+   0) NO-JS SINIFINI KALDIR
+   ============================================================ */
+document.documentElement.classList.remove('no-js');
 
 /* ============================================================
    1) YAPILANDIRMA
@@ -22,6 +26,7 @@ const CONFIG = {
   SCOPES: 'bot%20applications.commands',
   COOKIE_STORAGE_KEY: 'betterbot_cookie_consent_v1',
   PRELOADER_HOLD: 1800,
+  PRELOADER_HOLD_REDUCED: 200, // reduced-motion'da hızlı kapan
   HERO_START_DELAY: 200,
 };
 
@@ -87,14 +92,20 @@ const hasFinePointer = () =>
     startHeroTimeline();
   }
 
+  // Reduced-motion kullanıcısı preloader'da beklemesin
+  const holdTime = prefersReducedMotion()
+    ? CONFIG.PRELOADER_HOLD_REDUCED
+    : CONFIG.PRELOADER_HOLD;
+
   if (document.readyState === 'complete') {
-    setTimeout(hidePreloader, CONFIG.PRELOADER_HOLD);
+    setTimeout(hidePreloader, holdTime);
   } else {
     window.addEventListener('load', () => {
-      setTimeout(hidePreloader, CONFIG.PRELOADER_HOLD);
+      setTimeout(hidePreloader, holdTime);
     }, { once: true });
   }
 
+  // Güvenlik ağı: preloader 6sn içinde kapanmazsa zorla kapat
   setTimeout(() => {
     if (preloader && !preloader.classList.contains('done')) {
       hidePreloader();
@@ -152,24 +163,32 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   6) MAGNETIC BUTTONS
+   6) MAGNETIC BUTTONS — CSS değişkenleriyle (DÜZELTİLDİ)
+   ------------------------------------------------------------
+   Eski kod: btn.style.transform = translate(...)  ← hover'ı eziyordu
+   Yeni kod: --mx, --my CSS değişkenleri            ← hover çalışır
    ============================================================ */
 (function setupMagnetic() {
   if (!hasFinePointer() || prefersReducedMotion()) return;
+
   $$('[data-magnetic]').forEach(btn => {
     let rafId = null;
+
     btn.addEventListener('mousemove', (e) => {
       const r = btn.getBoundingClientRect();
       const x = e.clientX - r.left - r.width / 2;
       const y = e.clientY - r.top - r.height / 2;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+        btn.style.setProperty('--mx', (x * 0.25) + 'px');
+        btn.style.setProperty('--my', (y * 0.35) + 'px');
       });
     });
+
     btn.addEventListener('mouseleave', () => {
       if (rafId) cancelAnimationFrame(rafId);
-      btn.style.transform = '';
+      btn.style.setProperty('--mx', '0px');
+      btn.style.setProperty('--my', '0px');
     });
   });
 })();
@@ -307,12 +326,16 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   11) 3D TILT + SPOTLIGHT
+   11) 3D TILT + SPOTLIGHT — CSS değişkenleriyle (DÜZELTİLDİ)
+   ------------------------------------------------------------
+   Eski kod: card.style.transform = rotateX/rotateY  ← hover'ı eziyordu
+   Yeni kod: --rx, --ry, --tz CSS değişkenleri       ← hover çalışır
    ============================================================ */
 (function setupTilt() {
   const cards = $$('.tilt');
   if (!cards.length) return;
 
+  // Spotlight (mouse-x/mouse-y) — her durumda çalışır
   cards.forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
@@ -323,8 +346,10 @@ const hasFinePointer = () =>
 
   if (!hasFinePointer() || prefersReducedMotion()) return;
 
+  // Tilt
   cards.forEach(card => {
     let rafId = null;
+
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       const x = e.clientX - r.left;
@@ -335,13 +360,15 @@ const hasFinePointer = () =>
       const ry = ((x - cx) / cx) * 6;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        card.style.transform =
-          `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+        card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
       });
     });
+
     card.addEventListener('mouseleave', () => {
       if (rafId) cancelAnimationFrame(rafId);
-      card.style.transform = '';
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
     });
   });
 })();
@@ -401,6 +428,7 @@ const hasFinePointer = () =>
   ];
 
   if (prefersReducedMotion()) {
+    body.textContent = '';
     script[0].out.forEach(l => appendLine(l.text, l.type));
     appendPrompt(script[0].cmd);
     return;
@@ -1039,7 +1067,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   21) A1: SPLIT TEXT REVEAL (Hero başlık harf harf)
+   21) SPLIT TEXT REVEAL (Hero başlık harf harf)
    ============================================================ */
 (function setupSplitText() {
   const lines = $$('.hero-title .line');
@@ -1054,11 +1082,13 @@ const hasFinePointer = () =>
       CONFIG.PRELOADER_HOLD + CONFIG.HERO_START_DELAY + (lineNum * 300);
 
     if (isGradient) {
-      // Gradient satırı: blur-to-sharp (bütün satır, karakter karakter değil)
+      // Gradient satırı: blur-to-sharp (bütün satır)
       line.style.transition = 'none';
       line.style.opacity = '0';
       line.style.transform = 'translateY(60px)';
       line.style.filter = 'blur(20px)';
+      // Glitch için data-line attribute'u ekle (CSS ::before/::after kullanır)
+      line.setAttribute('data-line', text);
       void line.offsetHeight;
 
       line.style.transition =
@@ -1093,7 +1123,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   22) A2: WAVE TEXT (Hero alt başlık kelime dalgası)
+   22) WAVE TEXT (Hero alt başlık kelime dalgası)
    ============================================================ */
 (function setupWaveText() {
   if (prefersReducedMotion()) return;
@@ -1127,7 +1157,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   23) A3: SCRAMBLE (Badge matrix efekti)
+   23) SCRAMBLE (Badge matrix efekti)
    ============================================================ */
 (function setupScramble() {
   const badge = $('.badge-text');
@@ -1170,7 +1200,10 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   24) A5: TYPEWRITER (Section subtitle)
+   24) TYPEWRITER (Section subtitle) — DÜZELTİLDİ
+   ------------------------------------------------------------
+   Eski kod: 600ms bekleyip metni temizliyordu (flash)
+   Yeni kod: metin hemen temizlenir, sonra 600ms sonra yazılır
    ============================================================ */
 (function setupTypewriter() {
   if (prefersReducedMotion()) return;
@@ -1185,12 +1218,15 @@ const hasFinePointer = () =>
       el.dataset.typed = '1';
 
       const fullText = el.textContent.trim();
+      if (!fullText) { io.unobserve(el); return; }
 
-      // Parent reveal'ın bitmesini bekle
+      // Metni hemen temizle (flash önle)
+      el.textContent = '';
+      el.classList.add('typing');
+      el.style.minHeight = '1.6em'; // yer korunsun
+
+      // Parent reveal'ın bitmesini bekle, sonra yaz
       setTimeout(() => {
-        el.textContent = '';
-        el.classList.add('typing');
-
         let i = 0;
         const timer = setInterval(() => {
           el.textContent = fullText.slice(0, i + 1);
@@ -1210,7 +1246,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   25) B1: FLOATING CARDS
+   25) FLOATING CARDS
    ============================================================ */
 (function setupFloating() {
   if (prefersReducedMotion()) return;
@@ -1220,14 +1256,16 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   26) B2: SVG LINE DRAWING
+   26) SVG LINE DRAWING — DÜZELTİLDİ
+   ------------------------------------------------------------
+   Eski kod: reduced-motion'da return early → çizgiler görünmez
+   Yeni kod: reduced-motion'da direkt .drawn eklenir
    ============================================================ */
 (function setupLineDraw() {
-  if (prefersReducedMotion()) return;
   const dividers = $$('.section-divider');
   if (!dividers.length) return;
 
-  if (!('IntersectionObserver' in window)) {
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
     dividers.forEach(d => d.classList.add('drawn'));
     return;
   }
@@ -1245,7 +1283,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   27) B3: HERO STATS TICKER
+   27) HERO STATS TICKER
    ============================================================ */
 (function setupTicker() {
   if (prefersReducedMotion()) return;
@@ -1271,16 +1309,18 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   28) C1: HERO PARALLAX (Multi-layer)
+   28) HERO PARALLAX — DÜZELTİLDİ
+   ------------------------------------------------------------
+   Eski kod: sub ve terminal'e inline transform yazıyordu
+             → reveal transition'ı eziyordu (bug)
+   Yeni kod: sadece title ve orb'a uygulanır (çakışma yok)
    ============================================================ */
 (function setupParallax() {
   if (prefersReducedMotion()) return;
   if (!hasFinePointer()) return;
 
   const title = $('.hero-title');
-  const sub = $('.hero-sub');
   const orb = $('.hero-orb');
-  const terminal = $('.hero-terminal');
 
   let ticking = false;
   window.addEventListener('scroll', () => {
@@ -1289,9 +1329,7 @@ const hasFinePointer = () =>
         const y = window.scrollY;
         if (y < window.innerHeight * 1.2) {
           if (title) title.style.transform = `translateY(${y * 0.3}px)`;
-          if (sub) sub.style.transform = `translateY(${y * 0.2}px)`;
           if (orb) orb.style.transform = `translateY(calc(-50% + ${y * 0.15}px))`;
-          if (terminal) terminal.style.transform = `translateY(${y * 0.1}px)`;
         }
         ticking = false;
       });
@@ -1301,7 +1339,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   29) C2: SECTION SCALE-IN
+   29) SECTION SCALE-IN
    ============================================================ */
 (function setupSectionScale() {
   if (prefersReducedMotion()) return;
@@ -1328,7 +1366,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   30) C3: IMAGE CLIP REVEAL
+   30) IMAGE CLIP REVEAL
    ============================================================ */
 (function setupClipReveal() {
   if (prefersReducedMotion()) return;
@@ -1355,7 +1393,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   31) D1: CURSOR TRAIL
+   31) CURSOR TRAIL
    ============================================================ */
 (function setupCursorTrail() {
   if (!hasFinePointer() || prefersReducedMotion()) return;
@@ -1409,7 +1447,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   32) D2: CLICK SPARKLE
+   32) CLICK SPARKLE
    ============================================================ */
 (function setupClickSparkle() {
   if (prefersReducedMotion()) return;
@@ -1436,7 +1474,7 @@ const hasFinePointer = () =>
 })();
 
 /* ============================================================
-   33) D3: MAGNETIC TEXT
+   33) MAGNETIC TEXT (Kart başlığı hafif manyetik)
    ============================================================ */
 (function setupMagneticText() {
   if (!hasFinePointer() || prefersReducedMotion()) return;
@@ -1467,11 +1505,17 @@ window.addEventListener('error', (e) => {
   }
 });
 
+window.addEventListener('unhandledrejection', (e) => {
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    console.error('[BetterBot] Unhandled promise rejection:', e.reason);
+  }
+});
+
 /* ============================================================
    35) YÜKLENDİ MESAJI
    ============================================================ */
 console.log(
   '%cBetterBot 2.0',
   'color:#a855f7;font-weight:800;font-size:14px;text-shadow:0 0 8px #a855f7;',
-  '— Full Motion Edition · 35 modül aktif.'
+  '— Full Motion Edition v2.1 · 35 modül aktif.'
 );
