@@ -1,15 +1,16 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition v2.2
+   BetterBot 2.0 — Full Motion Edition v2.3
    ------------------------------------------------------------
-   GÜNCELLEME NOTLARI (v2.2):
+   GÜNCELLEME NOTLARI (v2.3):
+   • setupCursor ve setupCursorTrail TAMAMEN KALDIRILDI
+     (native imleç her zaman görünür — erişilebilirlik)
+   • Motion toggle navbar'a taşındı (footer'da değil)
    • 3 kademeli motion sistemi: Yüksek / Orta / Performans
    • Varsayılan: ORTA (dengeli — herkes animasyon görür)
    • Sistem prefers-reduced-motion ayarı YOK SAYILIR
-   • Motion toggle footer'da (localStorage'da saklanır)
-   • Canvas modülleri (starfield/particles/cursorTrail) sadece Yüksek'te
+   • Canvas modülleri (starfield/particles) sadece Yüksek'te
    • setupTicker kaldırıldı (99.9% değerini bozuyordu)
    • Magnetic + tilt CSS değişkenleriyle (hover çakışması YOK)
-   • no-js sınıfı en başta kaldırılır
    ============================================================ */
 'use strict';
 
@@ -27,7 +28,7 @@ const CONFIG = {
   SCOPES: 'bot%20applications.commands',
   COOKIE_STORAGE_KEY: 'betterbot_cookie_consent_v1',
   PRELOADER_HOLD: 1800,
-  PRELOADER_HOLD_LOW: 300,   // Performans modunda hızlı kapan
+  PRELOADER_HOLD_LOW: 300,
   HERO_START_DELAY: 200,
 };
 
@@ -39,10 +40,6 @@ const INVITE_URL =
 
 /* ============================================================
    2) MOTION LEVEL SİSTEMİ
-   ------------------------------------------------------------
-   'high'   → tüm animasyonlar (canvas, aurora, tilt, magnetic, trail)
-   'medium' → ağır katmanlar kapalı (VARSAYILAN — dengeli)
-   'low'    → minimal (sadece fade + renk + sayaç)
    ============================================================ */
 const MOTION_KEY = 'betterbot_motion_level';
 
@@ -54,7 +51,7 @@ function getMotionLevel() {
   return 'medium'; // VARSAYILAN
 }
 
-// HTML attribute'unu hemen yaz (CSS seçicileri için ilk frame'de hazır olsun)
+// HTML attribute'unu hemen yaz (CSS seçicileri için ilk frame'de hazır)
 document.documentElement.setAttribute('data-motion', getMotionLevel());
 
 /* ============================================================
@@ -67,17 +64,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const hasFinePointer = () =>
   window.matchMedia('(pointer: fine)').matches;
 
-// Motion level kısayolları
 const isHighMotion     = () => getMotionLevel() === 'high';
 const isMediumOrHigher = () => getMotionLevel() !== 'low';
 const isLowMotion      = () => getMotionLevel() === 'low';
 
 // Geriye uyumluluk: eski modüller "prefersReducedMotion" bekliyordu
-// Artık sistem ayarına değil, kullanıcı seçimine bakıyor
 const prefersReducedMotion = () => isLowMotion();
 
 /* ============================================================
-   4) DÜŞÜK DONANIM TESPİTİ (canvas modülleri için)
+   4) DÜŞÜK DONANIM TESPİTİ
    ============================================================ */
 const isLowEndDevice = () => {
   const cores = navigator.hardwareConcurrency || 4;
@@ -105,7 +100,6 @@ const isLowEndDevice = () => {
   function startHeroTimeline() {
     const t = CONFIG.HERO_START_DELAY;
 
-    // Performans modunda hemen göster
     if (isLowMotion()) {
       $$('[data-reveal]').forEach(el => el.classList.add('revealed'));
       return;
@@ -131,7 +125,6 @@ const isLowEndDevice = () => {
     startHeroTimeline();
   }
 
-  // Performans modunda hızlı kapan
   const holdTime = isLowMotion()
     ? CONFIG.PRELOADER_HOLD_LOW
     : CONFIG.PRELOADER_HOLD;
@@ -153,56 +146,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   7) CUSTOM CURSOR (sadece Yüksek)
-   ============================================================ */
-(function setupCursor() {
-  if (!hasFinePointer() || !isHighMotion()) return;
-  const cursor = $('#cursor');
-  const dot = $('#cursorDot');
-  if (!cursor || !dot) return;
-
-  const mouse = { x: -100, y: -100 };
-  const pos   = { x: -100, y: -100 };
-  let rafId = null;
-
-  window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    dot.style.transform =
-      `translate(${mouse.x}px, ${mouse.y}px) translate(-50%, -50%)`;
-  }, { passive: true });
-
-  function animate() {
-    pos.x += (mouse.x - pos.x) * 0.16;
-    pos.y += (mouse.y - pos.y) * 0.16;
-    cursor.style.transform =
-      `translate(${pos.x}px, ${pos.y}px) translate(-50%, -50%)`;
-    rafId = requestAnimationFrame(animate);
-  }
-  animate();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    } else if (rafId == null) {
-      animate();
-    }
-  });
-
-  const hoverables =
-    'a, button, .feature-card, .bento-card, .cmd-card, .testi-card, ' +
-    '.faq summary, input, label, .cmd-tab, .btn-primary, .btn-secondary';
-
-  document.addEventListener('mouseover', (e) => {
-    if (e.target.closest(hoverables)) cursor.classList.add('hover');
-  });
-  document.addEventListener('mouseout', (e) => {
-    if (e.target.closest(hoverables)) cursor.classList.remove('hover');
-  });
-})();
-
-/* ============================================================
-   8) MAGNETIC BUTTONS (sadece Yüksek) — CSS değişkenleriyle
+   7) MAGNETIC BUTTONS (sadece Yüksek)
    ============================================================ */
 (function setupMagnetic() {
   if (!hasFinePointer() || !isHighMotion()) return;
@@ -230,7 +174,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   9) NAVBAR + PROGRESS + BACK TO TOP
+   8) NAVBAR + PROGRESS + BACK TO TOP
    ============================================================ */
 (function setupNavbar() {
   const navbar = $('#navbar');
@@ -268,7 +212,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   10) MOBİL MENÜ
+   9) MOBİL MENÜ
    ============================================================ */
 (function setupMobileMenu() {
   const btn = $('#mobileMenuBtn');
@@ -296,7 +240,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   11) REVEAL OBSERVER (her modda çalışır — sadece fade)
+   10) REVEAL OBSERVER (her modda çalışır — sadece fade)
    ============================================================ */
 (function setupReveal() {
   const els = $$('.reveal');
@@ -320,7 +264,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   12) SAYAÇLAR (her modda çalışır — semantik)
+   11) SAYAÇLAR (her modda çalışır — semantik)
    ============================================================ */
 (function setupCounters() {
   const counters = $$('.counter');
@@ -362,7 +306,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   13) 3D TILT + SPOTLIGHT (tilt sadece Yüksek, spotlight her modda)
+   12) 3D TILT + SPOTLIGHT (tilt sadece Yüksek, spotlight her modda)
    ============================================================ */
 (function setupTilt() {
   const cards = $$('.tilt');
@@ -407,7 +351,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   14) TERMİNAL ANİMASYONU (Yüksek/Orta: animasyonlu, Low: statik)
+   13) TERMİNAL ANİMASYONU
    ============================================================ */
 (function setupTerminal() {
   const body = $('#terminalBody');
@@ -559,7 +503,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   15) KOMUT GEZGİNİ
+   14) KOMUT GEZGİNİ
    ============================================================ */
 (function setupCommandExplorer() {
   const grid    = $('#cmdGrid');
@@ -669,7 +613,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   16) STARFIELD (sadece Yüksek mod + güçlü cihaz)
+   15) STARFIELD (sadece Yüksek + güçlü cihaz)
    ============================================================ */
 (function setupStarfield() {
   const canvas = $('#starfield');
@@ -750,7 +694,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   17) PARTICLE NETWORK (sadece Yüksek mod + güçlü cihaz)
+   16) PARTICLE NETWORK (sadece Yüksek + güçlü cihaz)
    ============================================================ */
 (function setupParticles() {
   const canvas = $('#particles');
@@ -879,7 +823,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   18) ÇEREZ BANNER
+   17) ÇEREZ BANNER
    ============================================================ */
 (function setupCookieBanner() {
   const banner       = $('#cookieBanner');
@@ -950,7 +894,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   19) HUKUKİ DİYALOGLAR
+   18) HUKUKİ DİYALOGLAR
    ============================================================ */
 (function setupLegalDialogs() {
   const MAP = {
@@ -996,7 +940,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   20) YUMUŞAK KAYDIRMA
+   19) YUMUŞAK KAYDIRMA
    ============================================================ */
 (function setupSmoothScrollOffset() {
   $$('a[href^="#"]').forEach(link => {
@@ -1032,7 +976,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   21) RIPPLE (Yüksek/Orta — Performans'ta kapalı)
+   20) RIPPLE (Yüksek/Orta — Performans'ta kapalı)
    ============================================================ */
 (function setupRipple() {
   if (!isMediumOrHigher()) return;
@@ -1067,7 +1011,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   22) SCROLL RING
+   21) SCROLL RING
    ============================================================ */
 (function setupScrollRing() {
   const ring = $('#scrollRing');
@@ -1101,14 +1045,13 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   23) SPLIT TEXT (Yüksek/Orta — Performans'ta direkt gösterilir)
+   22) SPLIT TEXT REVEAL
    ============================================================ */
 (function setupSplitText() {
   const lines = $$('.hero-title .line');
   if (!lines.length) return;
 
   if (isLowMotion()) {
-    // Direkt görünür
     lines.forEach(line => {
       const t = line.textContent.trim();
       line.setAttribute('data-line', t);
@@ -1163,7 +1106,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   24) WAVE TEXT (sadece Yüksek)
+   23) WAVE TEXT (sadece Yüksek)
    ============================================================ */
 (function setupWaveText() {
   if (!isHighMotion()) return;
@@ -1197,7 +1140,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   25) SCRAMBLE (Yüksek/Orta — Performans'ta statik)
+   24) SCRAMBLE (Yüksek/Orta — Performans'ta statik)
    ============================================================ */
 (function setupScramble() {
   const badge = $('.badge-text');
@@ -1240,7 +1183,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   26) TYPEWRITER (Yüksek/Orta — Performans'ta statik)
+   25) TYPEWRITER (Yüksek/Orta — Performans'ta statik)
    ============================================================ */
 (function setupTypewriter() {
   if (!isMediumOrHigher()) return;
@@ -1283,7 +1226,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   27) FLOATING CARDS (sadece Yüksek)
+   26) FLOATING CARDS (sadece Yüksek)
    ============================================================ */
 (function setupFloating() {
   if (!isHighMotion()) return;
@@ -1293,7 +1236,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   28) SVG LINE DRAWING (her modda çalışır — zararsız)
+   27) SVG LINE DRAWING (her modda çalışır — zararsız)
    ============================================================ */
 (function setupLineDraw() {
   const dividers = $$('.section-divider');
@@ -1317,7 +1260,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   29) HERO PARALLAX (sadece Yüksek)
+   28) HERO PARALLAX (sadece Yüksek)
    ============================================================ */
 (function setupParallax() {
   if (!isHighMotion()) return;
@@ -1343,7 +1286,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   30) SECTION SCALE-IN (Yüksek/Orta — Performans'ta kapalı)
+   29) SECTION SCALE-IN (Yüksek/Orta — Performans'ta kapalı)
    ============================================================ */
 (function setupSectionScale() {
   if (!isMediumOrHigher()) return;
@@ -1370,7 +1313,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   31) IMAGE CLIP REVEAL (Yüksek/Orta — Performans'ta direkt)
+   30) IMAGE CLIP REVEAL (Yüksek/Orta — Performans'ta direkt)
    ============================================================ */
 (function setupClipReveal() {
   const imgs = $$('.logo img, .footer-brand img');
@@ -1396,61 +1339,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   32) CURSOR TRAIL (sadece Yüksek + güçlü cihaz)
-   ============================================================ */
-(function setupCursorTrail() {
-  if (!hasFinePointer() || !isHighMotion() || isLowEndDevice()) return;
-  const canvas = $('#cursorTrail');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  let w = 0, h = 0;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  const trail = [];
-  window.addEventListener('mousemove', (e) => {
-    trail.push({ x: e.clientX, y: e.clientY, life: 1 });
-    if (trail.length > 30) trail.shift();
-  }, { passive: true });
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-
-    for (const p of trail) {
-      p.life *= 0.94;
-      const size = p.life * 9;
-      const alpha = p.life * 0.55;
-      if (size > 0.3) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(76, 201, 240, ${alpha})`;
-        ctx.fill();
-      }
-    }
-
-    for (let i = trail.length - 1; i >= 0; i--) {
-      if (trail[i].life < 0.02) trail.splice(i, 1);
-    }
-
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ============================================================
-   33) CLICK SPARKLE (sadece Yüksek)
+   31) CLICK SPARKLE (sadece Yüksek)
    ============================================================ */
 (function setupClickSparkle() {
   if (!isHighMotion()) return;
@@ -1477,7 +1366,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   34) MAGNETIC TEXT (sadece Yüksek)
+   32) MAGNETIC TEXT (sadece Yüksek)
    ============================================================ */
 (function setupMagneticText() {
   if (!hasFinePointer() || !isHighMotion()) return;
@@ -1500,7 +1389,10 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   35) MOTION TOGGLE (footer'da kullanıcı kontrolü)
+   33) MOTION TOGGLE (navbar'da)
+   ------------------------------------------------------------
+   .motion-seg butonlarına tıklanınca localStorage'a yazılır,
+   sayfa yenilenir ve yeni mod aktif olur.
    ============================================================ */
 (function setupMotionToggle() {
   const segs = $$('.motion-seg');
@@ -1520,6 +1412,7 @@ const isLowEndDevice = () => {
       if (!val || val === getMotionLevel()) return;
       try { localStorage.setItem(MOTION_KEY, val); } catch (_) {}
       render();
+      // Kısa gecikme → basış geri bildirimi görünsün, sonra yenile
       setTimeout(() => location.reload(), 180);
     });
   });
@@ -1528,7 +1421,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   36) GLOBAL HATA YAKALAMA
+   34) GLOBAL HATA YAKALAMA
    ============================================================ */
 window.addEventListener('error', (e) => {
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
@@ -1543,10 +1436,10 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 /* ============================================================
-   37) YÜKLENDİ MESAJI
+   35) YÜKLENDİ MESAJI
    ============================================================ */
 console.log(
   '%cBetterBot 2.0',
   'color:#a855f7;font-weight:800;font-size:14px;text-shadow:0 0 8px #a855f7;',
-  '— Full Motion Edition v2.2 · Motion: ' + getMotionLevel()
+  '— Full Motion Edition v2.3 · Motion: ' + getMotionLevel()
 );
