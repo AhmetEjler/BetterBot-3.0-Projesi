@@ -1,11 +1,12 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition v2.2
+   BetterBot 2.0 — Full Motion Edition v2.3
    ------------------------------------------------------------
+   • Cursor tamamen kaldırıldı → native imleç her zaman görünür
+   • Motion toggle navbar'a taşındı → footer'da değil
    • 3 kademeli motion sistemi (Yüksek / Orta / Performans)
    • Sistem prefers-reduced-motion ayarı YOK SAYILIR
-   • Varsayılan: Orta (dengeli — herkes animasyon görür)
+   • Varsayılan: Orta (herkes animasyon görür)
    • Magnetic + tilt CSS değişkenleriyle (hover çakışması YOK)
-   • no-js fallback'leri eksiksiz
    ============================================================ */
 
 @property --angle {
@@ -255,16 +256,6 @@ ul { list-style: none; }
 @keyframes canvasFadeIn { to { opacity: 0.85; } }
 @keyframes canvasFadeInParticles { to { opacity: 0.6; } }
 
-#cursorTrail {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 9998;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
 /* ============================================================
    PERSPEKTİF GRID
    ============================================================ */
@@ -307,51 +298,6 @@ ul { list-style: none; }
   opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
-}
-
-/* ============================================================
-   CUSTOM CURSOR
-   ============================================================ */
-@media (pointer: fine) {
-  body, body * { cursor: none !important; }
-}
-@media (pointer: coarse), (hover: none) {
-  .cursor, .cursor-dot { display: none !important; }
-}
-
-.cursor {
-  position: fixed;
-  top: 0; left: 0;
-  width: 36px; height: 36px;
-  border: 1.5px solid rgba(76, 201, 240, 0.8);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  transition:
-    width 0.35s var(--ease-expo),
-    height 0.35s var(--ease-expo),
-    border-color 0.35s ease,
-    background 0.35s ease;
-  mix-blend-mode: screen;
-  will-change: transform;
-}
-.cursor.hover {
-  width: 68px; height: 68px;
-  border-color: var(--neon-purple);
-  background: rgba(168, 85, 247, 0.08);
-}
-.cursor-dot {
-  position: fixed;
-  top: 0; left: 0;
-  width: 6px; height: 6px;
-  background: var(--neon-cyan);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 14px var(--neon-cyan);
-  will-change: transform;
 }
 
 /* ============================================================
@@ -441,6 +387,7 @@ ul { list-style: none; }
   font-size: 20px;
   letter-spacing: -0.02em;
   transition: transform 0.4s var(--ease-expo);
+  flex-shrink: 0;
 }
 .logo:hover { transform: translateY(-1px); }
 .logo em {
@@ -498,6 +445,56 @@ ul { list-style: none; }
 }
 .nav-links > a:not(.btn-nav):hover { color: var(--text-main); }
 .nav-links > a:not(.btn-nav):hover::after { transform: scaleX(1); }
+
+/* ============================================================
+   MOTION TOGGLE — NAVBAR'DA KOMPAKT
+   ------------------------------------------------------------
+   Footer'da değil, navbar'da. Kullanıcı sağlık problemi için
+   anında görebilsin. Desktop'ta küçük, mobilde tam genişlik.
+   ============================================================ */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: rgba(10, 16, 36, 0.6);
+  border: 1px solid var(--border-color);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+.motion-label-text {
+  display: none; /* navbar'da gizli — yer kazanmak için */
+}
+.motion-segments {
+  display: inline-flex;
+  gap: 2px;
+}
+.motion-seg {
+  padding: 5px 9px;
+  border-radius: 100px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.motion-seg:hover {
+  color: var(--text-main);
+}
+.motion-seg[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  color: var(--bg-dark);
+  box-shadow: 0 2px 8px rgba(76, 201, 240, 0.4);
+}
+.motion-seg:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
 
 /* ============================================================
    BUTONLAR
@@ -628,6 +625,7 @@ ul { list-style: none; }
   gap: 5px;
   padding: 10px;
   z-index: 10;
+  flex-shrink: 0;
 }
 .mobile-menu-btn span {
   display: block;
@@ -675,6 +673,7 @@ ul { list-style: none; }
   grid-template-columns: 1.15fr 1fr;
   gap: 60px;
   align-items: center;
+  width: 100%;
 }
 .hero-content { max-width: 640px; }
 
@@ -702,6 +701,7 @@ ul { list-style: none; }
   background: var(--neon-cyan);
   border-radius: 50%;
   box-shadow: 0 0 12px var(--neon-cyan);
+  flex-shrink: 0;
 }
 .pulse-dot::after {
   content: '';
@@ -1666,6 +1666,7 @@ ul { list-style: none; }
   font-weight: 700;
   font-size: 13px;
   font-family: var(--font-heading);
+  flex-shrink: 0;
 }
 .testi-author strong {
   display: block;
@@ -1883,61 +1884,6 @@ footer {
 }
 
 /* ============================================================
-   MOTION TOGGLE (footer'daki segmented control)
-   ============================================================ */
-.motion-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 6px 6px 14px;
-  background: rgba(10, 16, 36, 0.9);
-  border: 1px solid var(--border-color);
-  border-radius: 100px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  margin-top: 8px;
-}
-.motion-label-text {
-  color: var(--text-dim);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-right: 8px;
-  white-space: nowrap;
-}
-.motion-segments {
-  display: inline-flex;
-  gap: 2px;
-}
-.motion-seg {
-  padding: 6px 12px;
-  border-radius: 100px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  font-family: inherit;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
-  -webkit-tap-highlight-color: transparent;
-}
-.motion-seg:hover {
-  color: var(--text-main);
-}
-.motion-seg[aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-  color: var(--bg-dark);
-  box-shadow: 0 2px 12px rgba(76, 201, 240, 0.35);
-}
-.motion-seg:focus-visible {
-  outline: 2px solid var(--neon-cyan);
-  outline-offset: 2px;
-}
-
-/* ============================================================
    SCROLL RING
    ============================================================ */
 .scroll-ring {
@@ -2122,6 +2068,7 @@ footer {
   color: var(--text-muted);
   transition: background 0.3s, color 0.3s, transform 0.3s;
   font-size: 16px;
+  flex-shrink: 0;
 }
 .dialog-close:hover {
   background: rgba(236, 72, 153, 0.15);
@@ -2284,7 +2231,7 @@ footer {
 }
 
 /* ============================================================
-   NO-JS FALLBACK (JS yoksa içerik görünür olsun)
+   NO-JS FALLBACK
    ============================================================ */
 .no-js .reveal,
 .no-js [data-reveal],
@@ -2304,9 +2251,6 @@ footer {
   filter: none !important;
 }
 .no-js .preloader { display: none !important; }
-.no-js .cursor,
-.no-js .cursor-dot,
-.no-js #cursorTrail,
 .no-js #starfield,
 .no-js #particles,
 .no-js .aurora,
@@ -2341,6 +2285,34 @@ footer {
   .bento-wide { grid-column: span 1; }
 }
 
+@media (max-width: 900px) {
+  /* Motion toggle'ı mobil menüde tam genişlik yap */
+  .motion-toggle {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin: 12px 0;
+    padding: 8px;
+    border-radius: var(--radius-md);
+  }
+  .motion-label-text {
+    display: block;
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 10px;
+  }
+  .motion-segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .motion-seg {
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 768px) {
   .navbar { padding: 12px 0; }
   .nav-container { padding: 0 16px; }
@@ -2363,6 +2335,7 @@ footer {
     transform: translateX(100%);
     transition: transform 0.5s var(--ease-expo);
     z-index: 900;
+    overflow-y: auto;
   }
   .nav-links.active { transform: translateX(0); }
   .nav-links > a:not(.btn-nav) {
@@ -2417,21 +2390,6 @@ footer {
   }
   .dialog-header { padding: 16px 18px; }
   .dialog-body { padding: 18px; }
-
-  .motion-toggle {
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: var(--radius-md);
-    padding: 10px;
-    gap: 8px;
-  }
-  .motion-label-text { margin: 0; text-align: center; }
-  .motion-segments {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-  }
-  .motion-seg { text-align: center; padding: 8px 6px; }
 }
 
 @media (max-width: 480px) {
@@ -2447,8 +2405,7 @@ footer {
    html[data-motion="medium"] → ağır katmanlar kapalı (VARSAYILAN)
    html[data-motion="low"]    → minimal, sadece fade + renk + sayaç
 
-   NOT: :not(.no-js) prefix'i sayesinde JS yoksa bu kurallar
-        uygulanmaz, .no-js fallback'leri devreye girer.
+   :not(.no-js) prefix → JS yoksa bu kurallar uygulanmaz
    ============================================================ */
 
 /* ---------- ORTA MOD (varsayılan) ---------- */
@@ -2456,9 +2413,6 @@ html:not(.no-js)[data-motion="medium"] .aurora,
 html:not(.no-js)[data-motion="medium"] .perspective-grid,
 html:not(.no-js)[data-motion="medium"] #starfield,
 html:not(.no-js)[data-motion="medium"] #particles,
-html:not(.no-js)[data-motion="medium"] #cursorTrail,
-html:not(.no-js)[data-motion="medium"] .cursor,
-html:not(.no-js)[data-motion="medium"] .cursor-dot,
 html:not(.no-js)[data-motion="medium"] .grain,
 html:not(.no-js)[data-motion="medium"] .hero-orb,
 html:not(.no-js)[data-motion="medium"] .wave-word,
@@ -2497,9 +2451,6 @@ html:not(.no-js)[data-motion="low"] .aurora,
 html:not(.no-js)[data-motion="low"] .perspective-grid,
 html:not(.no-js)[data-motion="low"] #starfield,
 html:not(.no-js)[data-motion="low"] #particles,
-html:not(.no-js)[data-motion="low"] #cursorTrail,
-html:not(.no-js)[data-motion="low"] .cursor,
-html:not(.no-js)[data-motion="low"] .cursor-dot,
 html:not(.no-js)[data-motion="low"] .grain,
 html:not(.no-js)[data-motion="low"] .hero-orb,
 html:not(.no-js)[data-motion="low"] .wave-word,
@@ -2574,10 +2525,6 @@ html:not(.no-js)[data-motion="low"] .section-divider .divider-path {
    POINTER: COARSE (dokunmatik) — ağır efektleri kapat
    ============================================================ */
 @media (pointer: coarse) {
-  .cursor,
-  .cursor-dot,
-  #cursorTrail { display: none !important; }
-
   .feature-card,
   .bento-card,
   .tilt {
