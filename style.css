@@ -1,10 +1,11 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition v2.1
+   BetterBot 2.0 — Full Motion Edition v2.2
    ------------------------------------------------------------
-   • Tüm animasyonlar (eski + yeni) entegre
-   • Magnetic + tilt artık CSS değişkenleriyle (hover çakışması YOK)
-   • prefers-reduced-motion tam destekli
-   • no-js fallback'leri
+   • 3 kademeli motion sistemi (Yüksek / Orta / Performans)
+   • Sistem prefers-reduced-motion ayarı YOK SAYILIR
+   • Varsayılan: Orta (dengeli — herkes animasyon görür)
+   • Magnetic + tilt CSS değişkenleriyle (hover çakışması YOK)
+   • no-js fallback'leri eksiksiz
    ============================================================ */
 
 @property --angle {
@@ -254,9 +255,6 @@ ul { list-style: none; }
 @keyframes canvasFadeIn { to { opacity: 0.85; } }
 @keyframes canvasFadeInParticles { to { opacity: 0.6; } }
 
-/* ============================================================
-   CURSOR TRAIL CANVAS
-   ============================================================ */
 #cursorTrail {
   position: fixed;
   inset: 0;
@@ -502,7 +500,7 @@ ul { list-style: none; }
 .nav-links > a:not(.btn-nav):hover::after { transform: scaleX(1); }
 
 /* ============================================================
-   BUTONLAR (yeni — orijinalde eksikti)
+   BUTONLAR
    ============================================================ */
 .btn-primary,
 .btn-secondary,
@@ -531,7 +529,6 @@ ul { list-style: none; }
   will-change: transform;
 }
 
-/* ---- MAGNETIC (JS CSS değişkeni yazar) ---- */
 [data-magnetic] {
   --mx: 0px;
   --my: 0px;
@@ -549,7 +546,6 @@ ul { list-style: none; }
   transition-duration: 0.15s;
 }
 
-/* ---- Primary ---- */
 .btn-primary {
   background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
   color: var(--bg-dark);
@@ -557,7 +553,6 @@ ul { list-style: none; }
   font-weight: 700;
 }
 .btn-primary::before {
-  /* YENİ: Shine sweep */
   content: '';
   position: absolute;
   inset: 0;
@@ -579,7 +574,6 @@ ul { list-style: none; }
 .btn-primary svg { transition: transform 0.4s var(--ease-back); }
 .btn-primary:hover svg { transform: translateX(4px); }
 
-/* ---- Secondary ---- */
 .btn-secondary {
   background: rgba(76, 201, 240, 0.06);
   color: var(--text-main);
@@ -588,7 +582,6 @@ ul { list-style: none; }
   -webkit-backdrop-filter: blur(12px);
 }
 .btn-secondary::before {
-  /* YENİ: Neon border glow */
   content: '';
   position: absolute;
   inset: -1px;
@@ -606,7 +599,6 @@ ul { list-style: none; }
 }
 .btn-secondary:hover::before { opacity: 0.4; }
 
-/* ---- Nav btn ---- */
 .btn-nav {
   padding: 10px 18px;
   font-size: 13px;
@@ -621,7 +613,6 @@ ul { list-style: none; }
   box-shadow: 0 6px 24px rgba(76, 201, 240, 0.4);
 }
 
-/* ---- Large (CTA) ---- */
 .btn-primary.large {
   padding: 16px 32px;
   font-size: 16px;
@@ -687,7 +678,6 @@ ul { list-style: none; }
 }
 .hero-content { max-width: 640px; }
 
-/* ---- Badge ---- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -714,7 +704,6 @@ ul { list-style: none; }
   box-shadow: 0 0 12px var(--neon-cyan);
 }
 .pulse-dot::after {
-  /* YENİ: pulse wave */
   content: '';
   position: absolute;
   inset: -4px;
@@ -730,7 +719,6 @@ ul { list-style: none; }
 .badge-text { white-space: nowrap; }
 .badge-text.scrambling { color: var(--neon-pink); }
 
-/* ---- Hero Title ---- */
 .hero-title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -755,7 +743,6 @@ ul { list-style: none; }
   filter: blur(0);
 }
 
-/* YENİ: Split text — harf harf */
 .hero-title .char {
   display: inline-block;
   opacity: 0;
@@ -770,7 +757,6 @@ ul { list-style: none; }
 }
 .hero-title .char.space { width: 0.25em; }
 
-/* YENİ: Glitch — gradient satır için subtle glitch */
 .hero-title .gradient-text.revealed {
   position: relative;
 }
@@ -805,7 +791,6 @@ ul { list-style: none; }
   96% { transform: translate(-3px, 0); opacity: 0.6; clip-path: inset(40% 0 0 0); }
 }
 
-/* ---- Hero Sub ---- */
 .hero-sub {
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   color: var(--text-muted);
@@ -818,7 +803,6 @@ ul { list-style: none; }
 .hero-sub.revealed { opacity: 1; transform: translateY(0); }
 .hero-sub strong { color: var(--neon-cyan); font-weight: 600; }
 
-/* YENİ: Wave words */
 .wave-word {
   display: inline-block;
   animation: waveFloat 3s ease-in-out infinite;
@@ -828,7 +812,6 @@ ul { list-style: none; }
   50% { transform: translateY(-3px); }
 }
 
-/* YENİ: Typewriter cursor */
 .hero-sub.typing::after {
   content: '▊';
   display: inline-block;
@@ -841,7 +824,6 @@ ul { list-style: none; }
   51%, 100% { opacity: 0; }
 }
 
-/* ---- Hero Buttons ---- */
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -853,7 +835,6 @@ ul { list-style: none; }
 }
 .hero-buttons.revealed { opacity: 1; transform: translateY(0); }
 
-/* ---- Hero Stats Mini ---- */
 .hero-stats-mini {
   display: flex;
   flex-wrap: wrap;
@@ -1012,7 +993,6 @@ ul { list-style: none; }
   border-radius: 3px;
 }
 
-/* Terminal satırları */
 .term-line {
   display: block;
   margin-bottom: 4px;
@@ -1141,7 +1121,7 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   REVEAL (genel scroll animasyonu)
+   REVEAL
    ============================================================ */
 .reveal {
   opacity: 0;
@@ -1156,7 +1136,6 @@ ul { list-style: none; }
   transform: translateY(0);
 }
 
-/* YENİ: Section scale-in */
 .section.scale-in {
   opacity: 0;
   transform: scale(0.96);
@@ -1182,7 +1161,7 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   FEATURE CARD (yeni + tüm efektler)
+   FEATURE CARD
    ============================================================ */
 .feature-card {
   position: relative;
@@ -1194,8 +1173,6 @@ ul { list-style: none; }
   -webkit-backdrop-filter: blur(20px);
   overflow: hidden;
   isolation: isolate;
-
-  /* YENİ: Tilt CSS değişkenleri (JS bunları yazar) */
   --rx: 0deg;
   --ry: 0deg;
   --tz: 0px;
@@ -1214,7 +1191,6 @@ ul { list-style: none; }
     0 0 40px rgba(76, 201, 240, 0.15);
 }
 
-/* YENİ: Rotating gradient border */
 .feature-card::before {
   content: '';
   position: absolute;
@@ -1249,7 +1225,6 @@ ul { list-style: none; }
   to { --angle: 360deg; }
 }
 
-/* YENİ: Spotlight (JS mouse-x/mouse-y yazar) */
 .card-glow {
   position: absolute;
   inset: 0;
@@ -1266,7 +1241,7 @@ ul { list-style: none; }
 }
 .feature-card:hover .card-glow { opacity: 1; }
 
-.card-border { display: none; } /* eski placeholder, gerek yok */
+.card-border { display: none; }
 
 .feature-card > * { position: relative; z-index: 1; }
 
@@ -1328,7 +1303,6 @@ ul { list-style: none; }
   border-color: rgba(76, 201, 240, 0.4);
 }
 
-/* YENİ: Floating idle animasyonu */
 .feature-card.floating {
   animation: floatCard 6s ease-in-out infinite;
 }
@@ -1469,7 +1443,6 @@ ul { list-style: none; }
   to   { opacity: 1; transform: translateY(0); }
 }
 .cmd-card::after {
-  /* YENİ: hover shine */
   content: '';
   position: absolute;
   inset: 0;
@@ -1564,7 +1537,6 @@ ul { list-style: none; }
   letter-spacing: 0.1em;
 }
 .stat-item.counted::after {
-  /* YENİ: Onay işareti pulse */
   content: '';
   position: absolute;
   bottom: 8px;
@@ -1908,6 +1880,61 @@ footer {
 .footer-content .disclaimer {
   font-size: 11px;
   color: rgba(100, 116, 139, 0.8);
+}
+
+/* ============================================================
+   MOTION TOGGLE (footer'daki segmented control)
+   ============================================================ */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 14px;
+  background: rgba(10, 16, 36, 0.9);
+  border: 1px solid var(--border-color);
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-top: 8px;
+}
+.motion-label-text {
+  color: var(--text-dim);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.motion-segments {
+  display: inline-flex;
+  gap: 2px;
+}
+.motion-seg {
+  padding: 6px 12px;
+  border-radius: 100px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.motion-seg:hover {
+  color: var(--text-main);
+}
+.motion-seg[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  color: var(--bg-dark);
+  box-shadow: 0 2px 12px rgba(76, 201, 240, 0.35);
+}
+.motion-seg:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
 }
 
 /* ============================================================
@@ -2270,7 +2297,8 @@ footer {
   transform: none !important;
   filter: none !important;
 }
-.no-js .hero-title .line {
+.no-js .hero-title .line,
+.no-js .hero-title .char {
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;
@@ -2280,10 +2308,21 @@ footer {
 .no-js .cursor-dot,
 .no-js #cursorTrail,
 .no-js #starfield,
-.no-js #particles { display: none !important; }
+.no-js #particles,
+.no-js .aurora,
+.no-js .perspective-grid { display: none !important; }
 .no-js .cookie-banner { display: none !important; }
+.no-js .motion-toggle { display: none !important; }
 .no-js .section.scale-in { opacity: 1; transform: none; }
 .no-js .section-divider .divider-path { stroke-dashoffset: 0; }
+.no-js .tilt,
+.no-js .feature-card,
+.no-js .bento-card { transform: none !important; }
+.no-js .floating { animation: none !important; }
+.no-js .hero-orb,
+.no-js .orb-core,
+.no-js .orb-ring,
+.no-js .marquee-track { animation: none !important; }
 
 /* ============================================================
    RESPONSIVE
@@ -2378,6 +2417,21 @@ footer {
   }
   .dialog-header { padding: 16px 18px; }
   .dialog-body { padding: 18px; }
+
+  .motion-toggle {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: var(--radius-md);
+    padding: 10px;
+    gap: 8px;
+  }
+  .motion-label-text { margin: 0; text-align: center; }
+  .motion-segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .motion-seg { text-align: center; padding: 8px 6px; }
 }
 
 @media (max-width: 480px) {
@@ -2387,64 +2441,133 @@ footer {
 }
 
 /* ============================================================
-   PREFERS-REDUCED-MOTION (tam destek)
+   MOTION SEVİYELERİ (Yüksek / Orta / Performans)
+   ------------------------------------------------------------
+   html[data-motion="high"]   → hiçbir override yok (tam animasyon)
+   html[data-motion="medium"] → ağır katmanlar kapalı (VARSAYILAN)
+   html[data-motion="low"]    → minimal, sadece fade + renk + sayaç
+
+   NOT: :not(.no-js) prefix'i sayesinde JS yoksa bu kurallar
+        uygulanmaz, .no-js fallback'leri devreye girer.
    ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 
-  /* Sadece kritik animasyonları sıfırla, estetik olanları kapat */
-  .aurora,
-  .perspective-grid,
-  #starfield,
-  #particles,
-  #cursorTrail,
-  .cursor,
-  .cursor-dot,
-  .grain {
-    display: none !important;
-  }
+/* ---------- ORTA MOD (varsayılan) ---------- */
+html:not(.no-js)[data-motion="medium"] .aurora,
+html:not(.no-js)[data-motion="medium"] .perspective-grid,
+html:not(.no-js)[data-motion="medium"] #starfield,
+html:not(.no-js)[data-motion="medium"] #particles,
+html:not(.no-js)[data-motion="medium"] #cursorTrail,
+html:not(.no-js)[data-motion="medium"] .cursor,
+html:not(.no-js)[data-motion="medium"] .cursor-dot,
+html:not(.no-js)[data-motion="medium"] .grain,
+html:not(.no-js)[data-motion="medium"] .hero-orb,
+html:not(.no-js)[data-motion="medium"] .wave-word,
+html:not(.no-js)[data-motion="medium"] .feature-card.floating,
+html:not(.no-js)[data-motion="medium"] .bento-card.floating {
+  display: none !important;
+}
 
-  .reveal,
-  [data-reveal],
-  .badge,
-  .hero-sub,
-  .hero-buttons,
-  .hero-stats-mini,
-  .hero-terminal,
-  .hero-title .line,
-  .hero-title .char,
-  .section.scale-in {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
+html:not(.no-js)[data-motion="medium"] .hero-title .gradient-text.revealed::before,
+html:not(.no-js)[data-motion="medium"] .hero-title .gradient-text.revealed::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
 
-  .marquee-track { animation: none; }
-  .scroll-hint { animation: none; }
-  .pulse-dot::after { animation: none; opacity: 0.5; }
-  .floating { animation: none !important; }
-  .orb-core,
-  .orb-ring,
-  .cta-glow,
-  .wave-word { animation: none; }
-  .hero-title .gradient-text.revealed::before,
-  .hero-title .gradient-text.revealed::after {
-    animation: none !important;
-    opacity: 0 !important;
-  }
+html:not(.no-js)[data-motion="medium"] .feature-card,
+html:not(.no-js)[data-motion="medium"] .bento-card {
+  --rx: 0deg !important;
+  --ry: 0deg !important;
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0) !important;
+}
 
-  .feature-card::before,
-  .feature-card::after { animation: none; }
+html:not(.no-js)[data-motion="medium"] [data-magnetic] {
+  --mx: 0px !important;
+  --my: 0px !important;
+  --lift: 0px !important;
+  --scale: 1 !important;
+}
 
-  /* Hover efektleri zararsız kalsın ama dönme/parlama olmasın */
-  .btn-primary::before { display: none; }
+html:not(.no-js)[data-motion="medium"] .feature-card::before,
+html:not(.no-js)[data-motion="medium"] .bento-card::before {
+  animation: none !important;
+}
+
+/* ---------- PERFORMANS MODU ---------- */
+html:not(.no-js)[data-motion="low"] .aurora,
+html:not(.no-js)[data-motion="low"] .perspective-grid,
+html:not(.no-js)[data-motion="low"] #starfield,
+html:not(.no-js)[data-motion="low"] #particles,
+html:not(.no-js)[data-motion="low"] #cursorTrail,
+html:not(.no-js)[data-motion="low"] .cursor,
+html:not(.no-js)[data-motion="low"] .cursor-dot,
+html:not(.no-js)[data-motion="low"] .grain,
+html:not(.no-js)[data-motion="low"] .hero-orb,
+html:not(.no-js)[data-motion="low"] .wave-word,
+html:not(.no-js)[data-motion="low"] .feature-card.floating,
+html:not(.no-js)[data-motion="low"] .bento-card.floating,
+html:not(.no-js)[data-motion="low"] .marquee {
+  display: none !important;
+}
+
+html:not(.no-js)[data-motion="low"] .marquee-track,
+html:not(.no-js)[data-motion="low"] .scroll-hint,
+html:not(.no-js)[data-motion="low"] .cta-glow,
+html:not(.no-js)[data-motion="low"] .pulse-dot::after,
+html:not(.no-js)[data-motion="low"] .status-dot,
+html:not(.no-js)[data-motion="low"] .orb-core,
+html:not(.no-js)[data-motion="low"] .orb-ring,
+html:not(.no-js)[data-motion="low"] .gradient-text,
+html:not(.no-js)[data-motion="low"] .hero-title .gradient-text.revealed::before,
+html:not(.no-js)[data-motion="low"] .hero-title .gradient-text.revealed::after,
+html:not(.no-js)[data-motion="low"] .feature-card::before,
+html:not(.no-js)[data-motion="low"] .bento-card::before {
+  animation: none !important;
+}
+
+html:not(.no-js)[data-motion="low"] .feature-card,
+html:not(.no-js)[data-motion="low"] .bento-card {
+  --rx: 0deg !important;
+  --ry: 0deg !important;
+  --tz: 0px !important;
+  transform: none !important;
+}
+
+html:not(.no-js)[data-motion="low"] [data-magnetic] {
+  --mx: 0px !important;
+  --my: 0px !important;
+  --lift: 0px !important;
+  --scale: 1 !important;
+}
+
+html:not(.no-js)[data-motion="low"] .hero-title .char,
+html:not(.no-js)[data-motion="low"] .hero-title .line {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+html:not(.no-js)[data-motion="low"] .reveal,
+html:not(.no-js)[data-motion="low"] [data-reveal],
+html:not(.no-js)[data-motion="low"] .badge,
+html:not(.no-js)[data-motion="low"] .hero-sub,
+html:not(.no-js)[data-motion="low"] .hero-buttons,
+html:not(.no-js)[data-motion="low"] .hero-stats-mini,
+html:not(.no-js)[data-motion="low"] .hero-terminal,
+html:not(.no-js)[data-motion="low"] .section.scale-in {
+  transform: none !important;
+  filter: none !important;
+  transition: opacity 0.4s ease !important;
+}
+
+html:not(.no-js)[data-motion="low"] .btn-primary::before,
+html:not(.no-js)[data-motion="low"] .btn-secondary::before {
+  display: none !important;
+}
+
+html:not(.no-js)[data-motion="low"] .section-divider .divider-path {
+  stroke-dashoffset: 0 !important;
+  transition: none !important;
 }
 
 /* ============================================================
@@ -2454,8 +2577,19 @@ footer {
   .cursor,
   .cursor-dot,
   #cursorTrail { display: none !important; }
-  .tilt { transform: none !important; }
-  .floating { animation: none; }
+
+  .feature-card,
+  .bento-card,
+  .tilt {
+    --rx: 0deg !important;
+    --ry: 0deg !important;
+    --tz: 0px !important;
+    transform: none !important;
+  }
+
+  .feature-card.floating,
+  .bento-card.floating { animation: none !important; }
+
   .feature-card::before,
-  .bento-card::before { animation: none; }
+  .bento-card::before { animation: none !important; }
 }
