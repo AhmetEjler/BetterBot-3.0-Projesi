@@ -1,16 +1,16 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition v2.3
+   BetterBot 2.0 — Full Motion Edition v2.4
    ------------------------------------------------------------
-   GÜNCELLEME NOTLARI (v2.3):
-   • setupCursor ve setupCursorTrail TAMAMEN KALDIRILDI
-     (native imleç her zaman görünür — erişilebilirlik)
-   • Motion toggle navbar'a taşındı (footer'da değil)
-   • 3 kademeli motion sistemi: Yüksek / Orta / Performans
-   • Varsayılan: ORTA (dengeli — herkes animasyon görür)
-   • Sistem prefers-reduced-motion ayarı YOK SAYILIR
-   • Canvas modülleri (starfield/particles) sadece Yüksek'te
-   • setupTicker kaldırıldı (99.9% değerini bozuyordu)
-   • Magnetic + tilt CSS değişkenleriyle (hover çakışması YOK)
+   GÜNCELLEME NOTLARI (v2.4):
+   • Bilgi Merkezi (infoHub) — tek dialog, 6 sekme
+   • Eski 4 ayrı legal dialog kaldırıldı → tek hub
+   • data-open-hub attribute'u ile sekmeler arası geçiş
+   • URL hash desteği (#privacy, #terms, #kvkk, #cookies,
+     #contact, #support) — paylaşılabilir linkler
+   • Cookie settings dialog'u ayrı kalır (switch'ler için)
+   • Hub açıkken body scroll kilidi
+   • setupCursor ve setupCursorTrail YOK (v2.3'ten beri)
+   • 3 kademeli motion sistemi (Yüksek / Orta / Performans)
    ============================================================ */
 'use strict';
 
@@ -68,7 +68,7 @@ const isHighMotion     = () => getMotionLevel() === 'high';
 const isMediumOrHigher = () => getMotionLevel() !== 'low';
 const isLowMotion      = () => getMotionLevel() === 'low';
 
-// Geriye uyumluluk: eski modüller "prefersReducedMotion" bekliyordu
+// Geriye uyumluluk
 const prefersReducedMotion = () => isLowMotion();
 
 /* ============================================================
@@ -137,7 +137,6 @@ const isLowEndDevice = () => {
     }, { once: true });
   }
 
-  // Güvenlik ağı: 6sn içinde kapanmazsa zorla
   setTimeout(() => {
     if (preloader && !preloader.classList.contains('done')) {
       hidePreloader();
@@ -240,7 +239,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   10) REVEAL OBSERVER (her modda çalışır — sadece fade)
+   10) REVEAL OBSERVER
    ============================================================ */
 (function setupReveal() {
   const els = $$('.reveal');
@@ -264,7 +263,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   11) SAYAÇLAR (her modda çalışır — semantik)
+   11) SAYAÇLAR
    ============================================================ */
 (function setupCounters() {
   const counters = $$('.counter');
@@ -306,13 +305,13 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   12) 3D TILT + SPOTLIGHT (tilt sadece Yüksek, spotlight her modda)
+   12) 3D TILT + SPOTLIGHT
    ============================================================ */
 (function setupTilt() {
   const cards = $$('.tilt');
   if (!cards.length) return;
 
-  // Spotlight (mouse-x/mouse-y) — her modda çalışsın (hafif)
+  // Spotlight (mouse-x/mouse-y) — her modda
   cards.forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
@@ -434,7 +433,6 @@ const isLowEndDevice = () => {
     body.scrollTop = body.scrollHeight;
   }
 
-  // Performans modu: statik göster
   if (isLowMotion()) {
     body.textContent = '';
     script[0].out.forEach(l => appendLine(l.text, l.type));
@@ -894,49 +892,116 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   18) HUKUKİ DİYALOGLAR
+   18) BİLGİ MERKEZİ (infoHub) — YENİ
+   ------------------------------------------------------------
+   - Tek dialog, 6 sekme (privacy, terms, kvkk, cookies, contact, support)
+   - data-open-hub attribute'u ile açılır ve ilgili sekme aktif olur
+   - URL hash desteği: #privacy, #terms, #kvkk, #cookies, #contact, #support
+   - Backdrop, close butonu, ESC ile kapanır
+   - Açıkken body scroll kilitlenir
    ============================================================ */
-(function setupLegalDialogs() {
-  const MAP = {
-    privacy: 'legalPrivacy',
-    terms:   'legalTerms',
-    kvkk:    'legalKvkk',
-    cookies: 'legalCookies',
-  };
+(function setupInfoHub() {
+  const hub = $('#infoHub');
+  if (!hub) return;
 
-  function open(id) {
-    const dlg = document.getElementById(id);
-    if (!dlg) return;
-    if (typeof dlg.showModal === 'function') dlg.showModal();
-    else dlg.setAttribute('open', '');
+  const tabs = $$('.hub-tab', hub);
+  const panels = $$('.hub-panel', hub);
+  const validTabs = ['privacy', 'terms', 'kvkk', 'cookies', 'contact', 'support'];
+
+  function activate(tabName) {
+    if (!validTabs.includes(tabName)) tabName = 'privacy';
+
+    tabs.forEach(t => {
+      const isActive = t.dataset.hubTab === tabName;
+      t.classList.toggle('is-active', isActive);
+      t.setAttribute('aria-selected', String(isActive));
+    });
+
+    panels.forEach(p => {
+      p.classList.toggle('is-active', p.dataset.hubPanel === tabName);
+    });
+
+    // Sekme panelini başa kaydır
+    const panelsWrap = $('.hub-panels', hub);
+    if (panelsWrap) panelsWrap.scrollTop = 0;
   }
 
-  $$('[data-open-legal]').forEach(trigger => {
+  function open(tabName) {
+    activate(tabName);
+    if (typeof hub.showModal === 'function') {
+      if (!hub.open) hub.showModal();
+    } else {
+      hub.setAttribute('open', '');
+    }
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    if (typeof hub.close === 'function') {
+      if (hub.open) hub.close();
+    } else {
+      hub.removeAttribute('open');
+    }
+    document.body.style.overflow = '';
+    // Hash'i temizle (geçmişi kirletmesin)
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  // Tüm [data-open-hub] tetikleyicileri
+  $$('[data-open-hub]').forEach(trigger => {
     trigger.addEventListener('click', (e) => {
       e.preventDefault();
-      const key = trigger.getAttribute('data-open-legal');
-      const id = MAP[key];
-      if (id) open(id);
+      const key = trigger.getAttribute('data-open-hub');
+      open(key);
     });
   });
 
-  $$('[data-close-dialog]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const dlg = document.getElementById(btn.getAttribute('data-close-dialog'));
-      if (!dlg) return;
-      if (typeof dlg.close === 'function') dlg.close();
-      else dlg.removeAttribute('open');
+  // Sekme tıklamaları
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      activate(tab.dataset.hubTab);
     });
   });
 
-  $$('.legal-dialog').forEach(dlg => {
-    dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) {
-        if (typeof dlg.close === 'function') dlg.close();
-        else dlg.removeAttribute('open');
-      }
-    });
+  // Kapatma butonu
+  $$('[data-close-hub]', hub).forEach(btn => {
+    btn.addEventListener('click', close);
   });
+
+  // Backdrop tıklaması
+  hub.addEventListener('click', (e) => {
+    if (e.target === hub) close();
+  });
+
+  // Native dialog kapatıldığında (ESC dahil) body scroll'u geri aç
+  hub.addEventListener('close', () => {
+    document.body.style.overflow = '';
+  });
+
+  hub.addEventListener('cancel', () => {
+    // ESC ile iptal — body scroll'u geri aç
+    document.body.style.overflow = '';
+  });
+
+  // URL hash ile açılış (paylaşılabilir linkler)
+  function checkHash() {
+    const hash = window.location.hash.slice(1);
+    if (validTabs.includes(hash)) {
+      open(hash);
+    }
+  }
+
+  // Sayfa yüklendiğinde hash kontrolü
+  if (document.readyState === 'complete') {
+    checkHash();
+  } else {
+    window.addEventListener('load', checkHash, { once: true });
+  }
+
+  // Hash değişince de çalışsın (tarayıcı geri/ileri tuşları)
+  window.addEventListener('hashchange', checkHash);
 })();
 
 /* ============================================================
@@ -947,6 +1012,10 @@ const isLowEndDevice = () => {
     link.addEventListener('click', (e) => {
       const href = link.getAttribute('href');
       if (!href || href === '#' || href.length < 2) return;
+
+      // data-open-hub gibi özel linkler karışmasın
+      if (link.hasAttribute('data-open-hub')) return;
+
       const target = document.getElementById(href.slice(1));
       if (!target) return;
 
@@ -976,7 +1045,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   20) RIPPLE (Yüksek/Orta — Performans'ta kapalı)
+   20) RIPPLE
    ============================================================ */
 (function setupRipple() {
   if (!isMediumOrHigher()) return;
@@ -1140,7 +1209,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   24) SCRAMBLE (Yüksek/Orta — Performans'ta statik)
+   24) SCRAMBLE
    ============================================================ */
 (function setupScramble() {
   const badge = $('.badge-text');
@@ -1183,7 +1252,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   25) TYPEWRITER (Yüksek/Orta — Performans'ta statik)
+   25) TYPEWRITER
    ============================================================ */
 (function setupTypewriter() {
   if (!isMediumOrHigher()) return;
@@ -1236,7 +1305,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   27) SVG LINE DRAWING (her modda çalışır — zararsız)
+   27) SVG LINE DRAWING
    ============================================================ */
 (function setupLineDraw() {
   const dividers = $$('.section-divider');
@@ -1286,7 +1355,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   29) SECTION SCALE-IN (Yüksek/Orta — Performans'ta kapalı)
+   29) SECTION SCALE-IN
    ============================================================ */
 (function setupSectionScale() {
   if (!isMediumOrHigher()) return;
@@ -1313,7 +1382,7 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   30) IMAGE CLIP REVEAL (Yüksek/Orta — Performans'ta direkt)
+   30) IMAGE CLIP REVEAL
    ============================================================ */
 (function setupClipReveal() {
   const imgs = $$('.logo img, .footer-brand img');
@@ -1345,6 +1414,9 @@ const isLowEndDevice = () => {
   if (!isHighMotion()) return;
 
   document.addEventListener('click', (e) => {
+    // Hub içine tıklanınca sparkle olmasın (kafa karıştırmasın)
+    if (e.target.closest('#infoHub')) return;
+
     const count = 8;
     for (let i = 0; i < count; i++) {
       const sparkle = document.createElement('span');
@@ -1390,9 +1462,6 @@ const isLowEndDevice = () => {
 
 /* ============================================================
    33) MOTION TOGGLE (navbar'da)
-   ------------------------------------------------------------
-   .motion-seg butonlarına tıklanınca localStorage'a yazılır,
-   sayfa yenilenir ve yeni mod aktif olur.
    ============================================================ */
 (function setupMotionToggle() {
   const segs = $$('.motion-seg');
@@ -1412,7 +1481,6 @@ const isLowEndDevice = () => {
       if (!val || val === getMotionLevel()) return;
       try { localStorage.setItem(MOTION_KEY, val); } catch (_) {}
       render();
-      // Kısa gecikme → basış geri bildirimi görünsün, sonra yenile
       setTimeout(() => location.reload(), 180);
     });
   });
@@ -1421,7 +1489,34 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   34) GLOBAL HATA YAKALAMA
+   34) ÇEREZ AYARLARI DİYALOĞU (ayrı kalan legal-dialog)
+   ------------------------------------------------------------
+   Not: infoHub artık tüm hukuki metinleri kapsıyor.
+   Sadece cookieSettingsDialog ayrı çünkü switch'ler içeriyor.
+   ============================================================ */
+(function setupCookieDialogClose() {
+  $$('[data-close-dialog]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-close-dialog');
+      const dlg = document.getElementById(id);
+      if (!dlg) return;
+      if (typeof dlg.close === 'function') dlg.close();
+      else dlg.removeAttribute('open');
+    });
+  });
+
+  $$('.legal-dialog').forEach(dlg => {
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) {
+        if (typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
+      }
+    });
+  });
+})();
+
+/* ============================================================
+   35) GLOBAL HATA YAKALAMA
    ============================================================ */
 window.addEventListener('error', (e) => {
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
@@ -1436,10 +1531,10 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 /* ============================================================
-   35) YÜKLENDİ MESAJI
+   36) YÜKLENDİ MESAJI
    ============================================================ */
 console.log(
   '%cBetterBot 2.0',
   'color:#a855f7;font-weight:800;font-size:14px;text-shadow:0 0 8px #a855f7;',
-  '— Full Motion Edition v2.3 · Motion: ' + getMotionLevel()
+  '— Full Motion Edition v2.4 · Motion: ' + getMotionLevel()
 );
