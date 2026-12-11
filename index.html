@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <!-- ═══════════════ GÜVENLİK BAŞLIKLARI ═══════════════ -->
-<!-- frame-ancestors 'none' → clickjacking koruması -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests;">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -123,7 +122,7 @@
       <a href="#neden">Neden Biz?</a>
       <a href="#sss">SSS</a>
 
-      <!-- Motion toggle — artık navbar'da -->
+      <!-- Motion toggle — navbar'da -->
       <div class="motion-toggle" role="group" aria-label="Animasyon kalitesi">
         <span class="motion-label-text" aria-hidden="true">Animasyon</span>
         <div class="motion-segments">
@@ -357,11 +356,11 @@
   <section id="istatistikler" class="stats-section" aria-label="İstatistikler">
     <div class="stats-container">
       <div class="stat-item reveal" style="--stagger: 0ms">
-        <h3 class="counter" data-target="50000" aria-label="19'dan fazla sunucu">0</h3>
+        <h3 class="counter" data-target="19" aria-label="19'dan binden fazla sunucu">0</h3>
         <p>Sunucu</p>
       </div>
       <div class="stat-item reveal" style="--stagger: 150ms">
-        <h3 class="counter" data-target="250000" aria-label="11.000 binden fazla kullanıcı">0</h3>
+        <h3 class="counter" data-target="11000" aria-label="11 binden fazla kullanıcı">0</h3>
         <p>Kullanıcı</p>
       </div>
       <div class="stat-item reveal" style="--stagger: 300ms">
@@ -489,7 +488,11 @@
       </details>
       <details>
         <summary>Verilerimin silinmesini talep edebilir miyim?</summary>
-        <p>Evet. KVKK md. 11 ve GDPR md. 17 kapsamında verilerinizin silinmesini talep etme hakkına sahipsiniz. Talebinizi <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> adresine iletebilirsiniz.</p>
+        <p>Evet. KVKK md. 11 ve GDPR md. 17 kapsamında verilerinizin silinmesini talep etme hakkına sahipsiniz. Talebinizi <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> adresine iletebilirsiniz.</p>
+      </details>
+      <details>
+        <summary>Nasıl destek alabilirim?</summary>
+        <p>Destek sunucumuza katılıp <code>/ticket-aç</code> komutunu kullanabilir veya <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> adresine e-posta gönderebilirsin. Genellikle 24 saat içinde yanıt veriyoruz.</p>
       </details>
     </div>
   </section>
@@ -522,17 +525,18 @@
       <img src="logo.png" alt="BetterBot logo" width="32" height="32" loading="lazy" decoding="async">
       <span translate="no">BetterBot <em>2.0</em></span>
     </div>
-    <nav class="footer-links" aria-label="Hukuki linkler">
+    <nav class="footer-links" aria-label="Hukuki linkler ve iletişim">
       <a href="#" data-open-legal="privacy">Gizlilik Politikası</a>
       <a href="#" data-open-legal="terms">Kullanım Şartları</a>
       <a href="#" data-open-legal="kvkk">KVKK Aydınlatma</a>
       <a href="#" data-open-legal="cookies">Çerez Politikası</a>
-      <a href="mailto:[E-POSTA ADRESİNİZ]">İletişim</a>
+      <a href="mailto:betternetwork458@gmail.com">İletişim</a>
+      <a href="https://discord.gg/DESTEK_DAVET" target="_blank" rel="noopener noreferrer">Destek Sunucusu</a>
     </nav>
     <p>© 2026 BetterBot 2.0 · Tüm hakları saklıdır.</p>
     <p class="disclaimer">
       BetterBot, Discord Inc. ile resmi olarak bağlantılı değildir. "Discord" tescilli bir ticari markadır.<br>
-      Veri Sorumlusu: [ŞİRKET/ŞAHIS ADI] · Adres: [ADRESİNİZ] · E-posta: [E-POSTA ADRESİNİZ]
+      Veri Sorumlusu: Ahmet Ejler · E-posta: betternetwork458@gmail.com
     </p>
   </div>
 </footer>
@@ -595,7 +599,8 @@
   <div class="dialog-body">
     <p><em>Son güncelleme: 1 Kasım 2026</em></p>
     <h3>1. Veri Sorumlusu</h3>
-    <p>[ŞİRKET/ŞAHIS ADI]<br>Adres: [ADRESİNİZ]<br>E-posta: <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a></p>
+    <p>Ahmet Ejler<br>
+    E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
     <h3>2. Toplanan Veriler</h3>
     <ul><li>Discord Kullanıcı Kimliği (User ID)</li><li>Discord Sunucu Kimliği (Guild ID)</li><li>Komut kullanım kayıtları (zaman damgası, komut adı)</li><li>Teknik log verileri (IP adresi hariç)</li></ul>
     <h3>3. İşleme Amaçları ve Hukuki Sebepler</h3>
@@ -606,7 +611,7 @@
     <p>Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca saklanır. Bot çıkarıldığında sunucuya ait tüm veriler 30 gün içinde silinir.</p>
     <h3>6. Haklarınız (GDPR)</h3>
     <ul><li>Erişim (md. 15)</li><li>Düzeltme (md. 16)</li><li>Silme (md. 17)</li><li>Kısıtlama (md. 18)</li><li>Taşınabilirlik (md. 20)</li><li>İtiraz (md. 21)</li></ul>
-    <p>Başvurularınızı <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> üzerinden iletebilirsiniz. En geç 30 gün içinde yanıtlanır.</p>
+    <p>Başvurularınızı <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> üzerinden iletebilirsiniz. En geç 30 gün içinde yanıtlanır.</p>
     <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
   </div>
 </dialog>
@@ -632,7 +637,7 @@
     <h3>6. Fikri Mülkiyet</h3>
     <p>BetterBot adı, logosu ve kodu ilgili hak sahiplerine aittir. "Discord" markası Discord Inc.'e aittir.</p>
     <h3>7. Uygulanacak Hukuk</h3>
-    <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda [ŞEHİR] mahkemeleri yetkilidir.</p>
+    <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda İstanbul mahkemeleri yetkilidir.</p>
     <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
   </div>
 </dialog>
@@ -646,7 +651,8 @@
   <div class="dialog-body">
     <p><em>6698 Sayılı Kanun md. 10 uyarınca hazırlanmıştır.</em></p>
     <h3>1. Veri Sorumlusu</h3>
-    <p>[ŞİRKET/ŞAHIS ADI]<br>Adres: [ADRESİNİZ]<br>E-posta: <a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a></p>
+    <p>Ahmet Ejler<br>
+    E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
     <h3>2. İşlenen Veriler</h3>
     <ul><li>Discord User ID</li><li>Discord Guild ID</li><li>Komut kullanım kayıtları</li><li>Bot içi tanımlı roller</li></ul>
     <h3>3. İşleme Amaçları</h3>
@@ -670,7 +676,7 @@
       <li>Zararın giderilmesini talep etme</li>
     </ul>
     <h3>8. Başvuru</h3>
-    <p><a href="mailto:[E-POSTA ADRESİNİZ]">[E-POSTA ADRESİNİZ]</a> · En geç 30 gün içinde yanıtlanır. KVKK Kurulu'na şikayet hakkınız saklıdır.</p>
+    <p><a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> · En geç 30 gün içinde yanıtlanır. KVKK Kurulu'na şikayet hakkınız saklıdır.</p>
     <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
   </div>
 </dialog>
@@ -702,8 +708,7 @@
   <style>
     #preloader { display: none !important; }
     [data-reveal], .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
-    .cursor, .cursor-dot, #cursorTrail { display: none !important; }
-    #starfield, #particles, #cursorTrail { display: none !important; }
+    #starfield, #particles { display: none !important; }
     .aurora, .perspective-grid { display: none !important; }
     #cookieBanner { display: none !important; }
     .motion-toggle { display: none !important; }
