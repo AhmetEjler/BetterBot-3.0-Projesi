@@ -65,6 +65,304 @@
   }
 }
 </script>
+
+<!-- ═══════════════ BİLGİ MERKEZİ (NOT DEFTERİ) STİLLERİ ═══════════════ -->
+<style>
+.info-hub {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(960px, 94vw);
+  width: 100%;
+  max-height: 90vh;
+  overflow: visible;
+  color: var(--text-main);
+}
+.info-hub::backdrop {
+  background: rgba(3, 6, 15, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.info-hub[open] { display: block; }
+.hub-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background: linear-gradient(135deg, #070d1f 0%, #0a1330 100%);
+  border: 1px solid rgba(76, 201, 240, 0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  height: min(80vh, 720px);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.7),
+    0 0 60px rgba(76,201,240,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  animation: hubIn 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes hubIn {
+  from { opacity: 0; transform: scale(0.96) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.hub-body::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 24px; bottom: 24px;
+  width: 10px;
+  background-image: radial-gradient(circle, rgba(76,201,240,0.6) 3px, transparent 4px);
+  background-size: 10px 32px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hub-menu {
+  background: linear-gradient(180deg, rgba(3,6,15,0.85), rgba(10,19,48,0.9));
+  border-right: 1px solid rgba(76,201,240,0.15);
+  padding: 28px 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.hub-brand {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-main);
+  padding: 0 8px 16px;
+  border-bottom: 1px solid rgba(76,201,240,0.12);
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hub-brand em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-cyan);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.hub-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hub-tab {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  position: relative;
+  border-left: 2px solid transparent;
+}
+.hub-tab:hover { color: var(--text-main); background: rgba(76,201,240,0.06); }
+.hub-tab.is-active {
+  color: var(--text-main);
+  background: rgba(76,201,240,0.1);
+  border-left-color: var(--neon-cyan);
+  font-weight: 600;
+}
+.hub-tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+}
+.hub-panels {
+  position: relative;
+  overflow-y: auto;
+  background:
+    linear-gradient(rgba(76,201,240,0.05) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, transparent 32px, rgba(236,72,153,0.15) 32px, rgba(236,72,153,0.15) 33px, transparent 33px) 0 0 / 100% 100%;
+  padding: 32px 40px 32px 52px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76,201,240,0.3) transparent;
+}
+.hub-panels::-webkit-scrollbar { width: 8px; }
+.hub-panels::-webkit-scrollbar-thumb {
+  background: rgba(76,201,240,0.3);
+  border-radius: 4px;
+}
+.hub-close {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  background: rgba(3,6,15,0.7);
+  border: 1px solid rgba(76,201,240,0.3);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.hub-close:hover {
+  background: rgba(236,72,153,0.15);
+  color: var(--neon-pink);
+  transform: rotate(90deg);
+}
+.hub-panel {
+  display: none;
+  animation: hubPanelIn 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.hub-panel.is-active { display: block; }
+@keyframes hubPanelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hub-panel h2 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+.hub-panel .hub-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-cyan);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(76,201,240,0.25);
+}
+.hub-panel h3 {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 22px 0 8px;
+  color: var(--text-main);
+}
+.hub-panel h3:first-of-type { margin-top: 0; }
+.hub-panel p { margin-bottom: 12px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+.hub-panel ul { list-style: none; padding: 0; margin: 0 0 14px; }
+.hub-panel ul li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.hub-panel ul li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--neon-cyan);
+  font-weight: 700;
+}
+.hub-panel a {
+  color: var(--neon-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s;
+}
+.hub-panel a:hover { color: var(--neon-purple); }
+.hub-panel em { color: var(--text-dim); font-size: 12px; }
+.hub-panel code {
+  background: rgba(76,201,240,0.1);
+  color: var(--neon-cyan);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.hub-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(76,201,240,0.05);
+  border: 1px solid rgba(76,201,240,0.2);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  text-decoration: none !important;
+  color: inherit;
+}
+.hub-contact-card:hover {
+  background: rgba(76,201,240,0.1);
+  border-color: rgba(76,201,240,0.4);
+  transform: translateY(-2px);
+}
+.hub-contact-icon {
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 12px;
+  color: var(--bg-dark);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.hub-contact-text { flex: 1; min-width: 0; }
+.hub-contact-text strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+.hub-contact-text span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+@media (max-width: 720px) {
+  .hub-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: min(88vh, 780px);
+  }
+  .hub-menu {
+    padding: 16px 14px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(76,201,240,0.15);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .hub-brand { display: none; }
+  .hub-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .hub-tab {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .hub-tab.is-active { border-left: 0; border-bottom-color: var(--neon-cyan); }
+  .hub-tab.is-active::after { display: none; }
+  .hub-panels {
+    padding: 24px 20px 20px 28px;
+  }
+  .hub-body::before { display: none; }
+  .hub-close { top: 10px; right: 10px; }
+  .hub-panel h2 { font-size: 18px; }
+}
+</style>
 </head>
 <body data-page="home">
 
@@ -121,8 +419,6 @@
       <a href="#istatistikler">İstatistikler</a>
       <a href="#neden">Neden Biz?</a>
       <a href="#sss">SSS</a>
-
-      <!-- Motion toggle — navbar'da -->
       <div class="motion-toggle" role="group" aria-label="Animasyon kalitesi">
         <span class="motion-label-text" aria-hidden="true">Animasyon</span>
         <div class="motion-segments">
@@ -131,7 +427,6 @@
           <button type="button" class="motion-seg" data-motion-value="low" aria-pressed="false">Performans</button>
         </div>
       </div>
-
       <a href="#" class="btn-nav js-invite ripple" rel="noopener noreferrer">Sunucuna Ekle</a>
     </div>
     <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navLinks">
@@ -356,11 +651,11 @@
   <section id="istatistikler" class="stats-section" aria-label="İstatistikler">
     <div class="stats-container">
       <div class="stat-item reveal" style="--stagger: 0ms">
-        <h3 class="counter" data-target="19" aria-label="19'dan binden fazla sunucu">0</h3>
+        <h3 class="counter" data-target="50000" aria-label="50 binden fazla sunucu">0</h3>
         <p>Sunucu</p>
       </div>
       <div class="stat-item reveal" style="--stagger: 150ms">
-        <h3 class="counter" data-target="11000" aria-label="11 binden fazla kullanıcı">0</h3>
+        <h3 class="counter" data-target="250000" aria-label="250 binden fazla kullanıcı">0</h3>
         <p>Kullanıcı</p>
       </div>
       <div class="stat-item reveal" style="--stagger: 300ms">
@@ -472,7 +767,7 @@
       </details>
       <details>
         <summary>Hangi verilerimi saklıyorsunuz?</summary>
-        <p>Yalnızca botun çalışması için gerekli olan veriler: Discord Kullanıcı Kimliği, Sunucu Kimliği ve komut kullanım kayıtları. Detaylar için <a href="#" data-open-legal="privacy">Gizlilik Politikamızı</a> ve <a href="#" data-open-legal="kvkk">KVKK Aydınlatma Metnimizi</a> inceleyebilirsiniz.</p>
+        <p>Yalnızca botun çalışması için gerekli olan veriler: Discord Kullanıcı Kimliği, Sunucu Kimliği ve komut kullanım kayıtları. Detaylar için <a href="#" data-open-hub="privacy">Gizlilik Politikamızı</a> ve <a href="#" data-open-hub="kvkk">KVKK Aydınlatma Metnimizi</a> inceleyebilirsiniz.</p>
       </details>
       <details>
         <summary>Bot'u sunucumdan nasıl çıkarırım?</summary>
@@ -492,7 +787,7 @@
       </details>
       <details>
         <summary>Nasıl destek alabilirim?</summary>
-        <p>Destek sunucumuza katılıp <code>/ticket-aç</code> komutunu kullanabilir veya <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> adresine e-posta gönderebilirsin. Genellikle 24 saat içinde yanıt veriyoruz.</p>
+        <p>Destek sunucumuza katılıp <code>/ticket-aç</code> komutunu kullanabilir veya <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> adresine e-posta gönderebilirsin. Genellikle 24 saat içinde yanıt veriyoruz. Detaylar için <a href="#" data-open-hub="support">Destek</a> sekmesine göz at.</p>
       </details>
     </div>
   </section>
@@ -525,13 +820,13 @@
       <img src="logo.png" alt="BetterBot logo" width="32" height="32" loading="lazy" decoding="async">
       <span translate="no">BetterBot <em>2.0</em></span>
     </div>
-    <nav class="footer-links" aria-label="Hukuki linkler ve iletişim">
-      <a href="#" data-open-legal="privacy">Gizlilik Politikası</a>
-      <a href="#" data-open-legal="terms">Kullanım Şartları</a>
-      <a href="#" data-open-legal="kvkk">KVKK Aydınlatma</a>
-      <a href="#" data-open-legal="cookies">Çerez Politikası</a>
-      <a href="mailto:betternetwork458@gmail.com">İletişim</a>
-      <a href="https://discord.gg/DESTEK_DAVET" target="_blank" rel="noopener noreferrer">Destek Sunucusu</a>
+    <nav class="footer-links" aria-label="Bilgi merkezi ve iletişim">
+      <a href="#" data-open-hub="privacy">Gizlilik Politikası</a>
+      <a href="#" data-open-hub="terms">Kullanım Şartları</a>
+      <a href="#" data-open-hub="kvkk">KVKK Aydınlatma</a>
+      <a href="#" data-open-hub="cookies">Çerez Politikası</a>
+      <a href="#" data-open-hub="contact">İletişim</a>
+      <a href="#" data-open-hub="support">Destek Sunucusu</a>
     </nav>
     <p>© 2026 BetterBot 2.0 · Tüm hakları saklıdır.</p>
     <p class="disclaimer">
@@ -551,11 +846,273 @@
 
 <button class="back-to-top" id="backToTop" aria-label="Yukarı çık" hidden>↑</button>
 
+<!-- ═══════════════ BİLGİ MERKEZİ (NOT DEFTERİ) ═══════════════ -->
+<dialog id="infoHub" class="info-hub" aria-labelledby="infoHubTitle">
+  <div class="hub-body">
+    <aside class="hub-menu">
+      <div class="hub-brand">
+        <span id="infoHubTitle">Bilgi Merkezi</span>
+        <em>BetterBot 2.0</em>
+      </div>
+      <nav class="hub-nav" role="tablist" aria-label="Bilgi kategorileri">
+        <button class="hub-tab is-active" data-hub-tab="privacy" role="tab" aria-selected="true">Gizlilik Politikası</button>
+        <button class="hub-tab" data-hub-tab="terms" role="tab" aria-selected="false">Kullanım Şartları</button>
+        <button class="hub-tab" data-hub-tab="kvkk" role="tab" aria-selected="false">KVKK Aydınlatma</button>
+        <button class="hub-tab" data-hub-tab="cookies" role="tab" aria-selected="false">Çerez Politikası</button>
+        <button class="hub-tab" data-hub-tab="contact" role="tab" aria-selected="false">İletişim</button>
+        <button class="hub-tab" data-hub-tab="support" role="tab" aria-selected="false">Destek Sunucusu</button>
+      </nav>
+    </aside>
+
+    <section class="hub-panels">
+      <button class="hub-close" data-close-hub aria-label="Kapat">✕</button>
+
+      <!-- ─────────── GİZLİLİK POLİTİKASI ─────────── -->
+      <article class="hub-panel is-active" data-hub-panel="privacy" role="tabpanel">
+        <h2>Gizlilik Politikası</h2>
+        <p class="hub-meta">Son güncelleme: 1 Kasım 2026</p>
+
+        <h3>1. Veri Sorumlusu</h3>
+        <p>Ahmet Ejler<br>E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
+
+        <h3>2. Toplanan Veriler</h3>
+        <ul>
+          <li>Discord Kullanıcı Kimliği (User ID)</li>
+          <li>Discord Sunucu Kimliği (Guild ID)</li>
+          <li>Sunucu istatistikleri (kanal, üye, emoji, kategori, rol sayıları)</li>
+          <li>Komut kullanım kayıtları (zaman damgası, komut adı)</li>
+          <li>Teknik log verileri (IP adresi hariç)</li>
+        </ul>
+
+        <h3>3. İşleme Amaçları ve Hukuki Sebepler</h3>
+        <p>Verileriniz aşağıdaki amaçlarla işlenir:</p>
+        <ul>
+          <li><strong>Bot hizmetinin sunulması</strong> — GDPR md. 6(1)(b) / KVKK md. 5/2-c (sözleşmenin ifası)</li>
+          <li><strong>Sunucu denetimi ve kötüye kullanım tespiti</strong> — GDPR md. 6(1)(f) / KVKK md. 5/2-f (meşru menfaat)</li>
+          <li><strong>Şikayetlerin değerlendirilmesi ve güvenlik</strong> — GDPR md. 6(1)(f) / KVKK md. 5/2-f (meşru menfaat)</li>
+        </ul>
+
+        <h3>3.1. Sunucu Denetimi Hakkında</h3>
+        <p>Botun eklendiği sunucularda, hizmet kalitesini ve güvenliğini sağlamak amacıyla aşağıdaki bilgiler <strong>yalnızca bot sunucuya ilk kez eklendiğinde bir kez</strong> kaydedilir:</p>
+        <ul>
+          <li>Sunucu ID</li>
+          <li>Kanal, üye, emoji, kategori ve rol sayıları</li>
+        </ul>
+        <p>Bu veriler şu amaçlarla kullanılır:</p>
+        <ul>
+          <li>Hangi tür sunuculara hizmet verildiğinin istatistiksel analizi</li>
+          <li>Zararlı veya kural ihlali içeren sunucuların tespiti</li>
+          <li>Şikayet üzerine sunucu denetimi (bot aracılığıyla geçici davet oluşturma ve inceleme)</li>
+          <li>Gerekli görüldüğünde botun sunucudan çıkarılması ve sunucunun kara listeye alınması</li>
+        </ul>
+        <p>Bu veriler üçüncü taraflarla paylaşılmaz, ticari amaçla kullanılmaz ve yalnızca yukarıdaki güvenlik amaçlarına hizmet eder.</p>
+
+        <h3>4. Veri Paylaşımı</h3>
+        <p>Verileriniz Discord Inc. (ABD) altyapısı üzerinden işlenir. Ayrıca bot altyapısı olarak Bot Designer For Discord (BDFD) platformu kullanılmaktadır. BDFD, verileri yalnızca bot hizmetinin çalışması için işler ve üçüncü taraflarla paylaşmaz. ABD'ye aktarım GDPR md. 45-46 kapsamında Standart Sözleşme Hükümleri ile yapılır. Verileriniz üçüncü taraflara satılmaz.</p>
+
+        <h3>5. Saklama Süresi</h3>
+        <p>Sunucu istatistikleri, bot sunucuda bulunduğu sürece saklanır. Bot sunucudan çıkarıldığında bu veriler en geç 90 gün içinde silinir. Güvenlik ihlali nedeniyle kara listeye alınan sunucuların ID'leri, gerekçesiyle birlikte süresiz saklanabilir. Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca saklanır.</p>
+
+        <h3>6. Haklarınız (GDPR)</h3>
+        <ul>
+          <li>Erişim (md. 15) — Hakkınızda hangi verileri tuttuğumuzu öğrenme</li>
+          <li>Düzeltme (md. 16) — Yanlış verilerin düzeltilmesini isteme</li>
+          <li>Silme (md. 17) — Verilerinizin silinmesini isteme</li>
+          <li>Kısıtlama (md. 18) — İşlemenin kısıtlanmasını isteme</li>
+          <li>Taşınabilirlik (md. 20) — Verilerinizi makine okunabilir formatta alma</li>
+          <li>İtiraz (md. 21) — Meşru menfaat kapsamında işlemeye itiraz etme</li>
+        </ul>
+        <p>Başvurularınızı <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> üzerinden iletebilirsiniz. En geç 30 gün içinde yanıtlanır.</p>
+        <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+      </article>
+
+      <!-- ─────────── KULLANIM ŞARTLARI ─────────── -->
+      <article class="hub-panel" data-hub-panel="terms" role="tabpanel">
+        <h2>Kullanım Şartları</h2>
+        <p class="hub-meta">Son güncelleme: 1 Kasım 2026</p>
+
+        <h3>1. Kabul</h3>
+        <p>BetterBot'u sunucunuza ekleyerek bu şartları kabul etmiş sayılırsınız.</p>
+
+        <h3>2. Hizmet Tanımı</h3>
+        <p>BetterBot, Discord sunucuları için moderasyon, eğlence, kayıt ve bilgi komutları sunan ücretsiz bir bottur.</p>
+
+        <h3>3. Discord Uyumu</h3>
+        <p>Bot, Discord Inc.'in <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Kullanım Şartları</a> ve <a href="https://discord.com/guidelines" target="_blank" rel="noopener noreferrer">Topluluk Kuralları</a>'na uygun kullanılmalıdır.</p>
+
+        <h3>4. Kullanıcı Yükümlülükleri</h3>
+        <ul>
+          <li>Yasa dışı faaliyetler için kullanmamak</li>
+          <li>Altyapıya zarar vermeye çalışmamak</li>
+          <li>Spam/abuse yapmamak</li>
+          <li>13 yaş altı kullanıcılarla etkileşimde bulunmamak</li>
+        </ul>
+
+        <h3>5. Sorumluluğun Sınırlandırılması</h3>
+        <p>BetterBot "olduğu gibi" sunulur. Dolaylı, arızi veya sonuç olarak ortaya çıkan zararlardan sorumlu tutulamaz.</p>
+
+        <h3>6. Fikri Mülkiyet</h3>
+        <p>BetterBot adı, logosu ve kodu ilgili hak sahiplerine aittir. "Discord" markası Discord Inc.'e aittir.</p>
+
+        <h3>7. Uygulanacak Hukuk</h3>
+        <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda İstanbul mahkemeleri yetkilidir.</p>
+        <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+      </article>
+
+      <!-- ─────────── KVKK AYDINLATMA ─────────── -->
+      <article class="hub-panel" data-hub-panel="kvkk" role="tabpanel">
+        <h2>KVKK Aydınlatma Metni</h2>
+        <p class="hub-meta">6698 Sayılı Kanun md. 10 uyarınca hazırlanmıştır</p>
+
+        <h3>1. Veri Sorumlusu</h3>
+        <p>Ahmet Ejler<br>E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
+
+        <h3>2. İşlenen Veriler</h3>
+        <ul>
+          <li>Discord User ID</li>
+          <li>Discord Guild ID</li>
+          <li>Sunucu istatistikleri (kanal, üye, emoji, kategori, rol sayıları)</li>
+          <li>Komut kullanım kayıtları</li>
+          <li>Bot içi tanımlı roller</li>
+        </ul>
+
+        <h3>3. İşleme Amaçları</h3>
+        <ul>
+          <li>Bot hizmetlerinin sağlanması</li>
+          <li>Moderasyon komutlarının çalıştırılması</li>
+          <li>Sunucu ayarlarının saklanması</li>
+          <li>Sunucu denetimi ve kötüye kullanım tespiti</li>
+          <li>Hata ayıklama ve iyileştirme</li>
+        </ul>
+
+        <h3>4. Hukuki Sebepler</h3>
+        <p>KVKK md. 5/2-c (sözleşmenin ifası) ve md. 5/2-f (meşru menfaat).</p>
+
+        <h3>5. Aktarım</h3>
+        <p>Veriler Discord Inc. (ABD) altyapısı ve BDFD platformu üzerinden işlenir. Yurt dışına aktarım KVKK md. 9 kapsamında açık rızanıza veya standart sözleşme hükümlerine dayanır.</p>
+
+        <h3>6. Saklama Süresi</h3>
+        <p>Sunucu istatistikleri bot sunucuda bulunduğu sürece, komut kayıtları 30 gün saklanır. Kara listeye alınan sunucuların ID'leri gerekçesiyle süresiz saklanabilir.</p>
+
+        <h3>7. KVKK md. 11 Haklarınız</h3>
+        <ul>
+          <li>İşlenip işlenmediğini öğrenme</li>
+          <li>Bilgi talep etme</li>
+          <li>Amacını öğrenme</li>
+          <li>Üçüncü kişileri bilme</li>
+          <li>Düzeltilmesini isteme</li>
+          <li>Silinmesini isteme</li>
+          <li>Bildirilmesini isteme</li>
+          <li>İtiraz etme</li>
+          <li>Zararın giderilmesini talep etme</li>
+        </ul>
+
+        <h3>8. Başvuru</h3>
+        <p><a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> · En geç 30 gün içinde yanıtlanır. KVKK Kurulu'na şikayet hakkınız saklıdır.</p>
+        <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
+      </article>
+
+      <!-- ─────────── ÇEREZ POLİTİKASI ─────────── -->
+      <article class="hub-panel" data-hub-panel="cookies" role="tabpanel">
+        <h2>Çerez Politikası</h2>
+        <p class="hub-meta">Son güncelleme: 1 Kasım 2026</p>
+
+        <h3>1. Çerez Nedir?</h3>
+        <p>Çerezler, ziyaret ettiğiniz web sitesi tarafından tarayıcınıza kaydedilen küçük metin dosyalarıdır.</p>
+
+        <h3>2. Kullandığımız Türler</h3>
+        <ul>
+          <li><strong>Zorunlu:</strong> Site işlevselliği için gereklidir.</li>
+          <li><strong>Analitik:</strong> Anonim kullanım analizi. Açık rıza gerekir.</li>
+          <li><strong>Pazarlama:</strong> Kişiselleştirilmiş içerik. Açık rıza gerekir.</li>
+        </ul>
+
+        <h3>3. Tercihlerinizi Yönetme</h3>
+        <p>Zorunlu çerezler dışındaki tüm çerezler varsayılan olarak <strong>kapalıdır</strong>. Sayfanın altındaki çerez banner'ından veya tarayıcı ayarlarınızdan tercihlerinizi değiştirebilirsiniz.</p>
+
+        <h3>4. Yasal Dayanak</h3>
+        <p>Zorunlu çerezler KVKK md. 5/2-f, analitik ve pazarlama çerezleri KVKK md. 5/1 ve GDPR md. 6(1)(a) kapsamında açık rızanıza dayanır.</p>
+      </article>
+
+      <!-- ─────────── İLETİŞİM ─────────── -->
+      <article class="hub-panel" data-hub-panel="contact" role="tabpanel">
+        <h2>İletişim</h2>
+        <p class="hub-meta">Bize ulaşmanın en hızlı yolları</p>
+
+        <p>Her türlü soru, öneri, hata bildirimi ve iş birliği talebiniz için aşağıdaki kanallardan bize ulaşabilirsiniz. Genellikle 24 saat içinde yanıt veriyoruz.</p>
+
+        <a href="mailto:betternetwork458@gmail.com" class="hub-contact-card">
+          <div class="hub-contact-icon" aria-hidden="true">✉</div>
+          <div class="hub-contact-text">
+            <strong>E-posta</strong>
+            <span>betternetwork458@gmail.com</span>
+          </div>
+        </a>
+
+        <h3>Sık Kullanılan Konular</h3>
+        <ul>
+          <li><strong>Veri talepleri (KVKK/GDPR):</strong> Erişim, silme, düzeltme taleplerinizi e-posta ile iletin.</li>
+          <li><strong>Hata bildirimi:</strong> Mümkünse ekran görüntüsü ve hata açıklaması ekleyin.</li>
+          <li><strong>İş birliği / sponsorluk:</strong> Konu satırına "İş Birliği" yazın.</li>
+          <li><strong>Basın / medya:</strong> Konu satırına "Basın" yazın.</li>
+        </ul>
+
+        <h3>Yanıt Süresi</h3>
+        <p>Normal talepler: <strong>24-48 saat</strong>. KVKK/GDPR talepleri: en geç <strong>30 gün</strong> (yasal süre).</p>
+
+        <p><em>Not: Discord üzerinden DM ile de ulaşabilirsiniz, ancak resmi talepler için e-posta tercih edilir.</em></p>
+      </article>
+
+      <!-- ─────────── DESTEK SUNUCUSU ─────────── -->
+      <article class="hub-panel" data-hub-panel="support" role="tabpanel">
+        <h2>Destek Sunucusu</h2>
+        <p class="hub-meta">Topluluk + ticket sistemi</p>
+
+        <p>En hızlı destek için Discord sunucumuza katılın. Bot üzerinden <code>/ticket-aç</code> komutuyla ticket oluşturabilir, toplulukla etkileşime geçebilirsiniz.</p>
+
+        <a href="https://discord.gg/DESTEK_DAVET" target="_blank" rel="noopener noreferrer" class="hub-contact-card">
+          <div class="hub-contact-icon" aria-hidden="true">💬</div>
+          <div class="hub-contact-text">
+            <strong>Discord Destek Sunucusu</strong>
+            <span>discord.gg/DESTEK_DAVET</span>
+          </div>
+        </a>
+
+        <h3>Destek Sunucusunda Neler Var?</h3>
+        <ul>
+          <li><strong>#duyurular</strong> — Güncellemeler, yeni özellikler, bakım bildirimleri</li>
+          <li><strong>#destek</strong> — Forum kanalı: her soru kendi konusunda, aranabilir</li>
+          <li><strong>#hata-bildir</strong> — Bug raporları, takip edilebilir</li>
+          <li><strong>#öneriler</strong> — Fikirler, oylama, geri bildirim</li>
+          <li><strong>Ticket sistemi</strong> — <code>/ticket-aç</code> ile özel destek</li>
+        </ul>
+
+        <h3>Ne Zaman Ticket Açmalısın?</h3>
+        <ul>
+          <li>Botla ilgili özel bir sorun yaşıyorsan</li>
+          <li>Sunucuna özel bir isteğin varsa</li>
+          <li>Şikayet / güvenlik bildirimi yapacaksan</li>
+          <li>Veri talebin varsa (KVKK/GDPR)</li>
+        </ul>
+
+        <h3>Ne Zaman Foruma Yazmalısın?</h3>
+        <ul>
+          <li>Genel bir soru soracaksan (başkaları da faydalansın)</li>
+          <li>Bir hata bildireceksen (herkes görsün, tekrarlanmasın)</li>
+          <li>Öneri sunacaksan (oylama başlat, topluluk karar versin)</li>
+        </ul>
+
+        <p><em>Ticket açmadan önce forumda arama yapman, aynı sorunun tekrar açılmasını önler.</em></p>
+      </article>
+    </section>
+  </div>
+</dialog>
+
 <!-- ═══════════════ ÇEREZ BANNER ═══════════════ -->
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-modal="false" aria-labelledby="cookieTitle" aria-describedby="cookieDesc" hidden>
   <div class="cookie-content">
     <h2 id="cookieTitle">🍪 Çerez Tercihleri</h2>
-    <p id="cookieDesc">Deneyiminizi iyileştirmek için çerezler kullanıyoruz. Zorunlu çerezler sitenin çalışması için gereklidir. Detaylar için <a href="#" data-open-legal="cookies">Çerez Politikası</a>.</p>
+    <p id="cookieDesc">Deneyiminizi iyileştirmek için çerezler kullanıyoruz. Zorunlu çerezler sitenin çalışması için gereklidir. Detaylar için <a href="#" data-open-hub="cookies">Çerez Politikası</a>.</p>
     <div class="cookie-actions">
       <button class="btn-cookie btn-cookie-ghost ripple" id="cookieEssential">Sadece Zorunlu</button>
       <button class="btn-cookie btn-cookie-ghost ripple" id="cookieCustomize">Özelleştir</button>
@@ -564,7 +1121,7 @@
   </div>
 </div>
 
-<!-- ═══════════════ ÇEREZ ÖZELLEŞTİRME DİYALOĞU ═══════════════ -->
+<!-- ═══════════════ ÇEREZ ÖZELLEŞTİRME DİYALOĞU (ayrı kalır, switch'ler için) ═══════════════ -->
 <dialog id="cookieSettingsDialog" class="legal-dialog" aria-labelledby="cookieSetTitle">
   <div class="dialog-header">
     <h2 id="cookieSetTitle">Çerez Tercihlerini Özelleştir</h2>
@@ -587,119 +1144,6 @@
       <button class="btn-cookie btn-cookie-ghost ripple" data-close-dialog="cookieSettingsDialog">İptal</button>
       <button class="btn-cookie btn-cookie-primary ripple" id="cookieSavePrefs">Tercihleri Kaydet</button>
     </div>
-  </div>
-</dialog>
-
-<!-- ═══════════════ GİZLİLİK POLİTİKASI ═══════════════ -->
-<dialog id="legalPrivacy" class="legal-dialog" aria-labelledby="legalPrivacyTitle">
-  <div class="dialog-header">
-    <h2 id="legalPrivacyTitle">Gizlilik Politikası</h2>
-    <button class="dialog-close" data-close-dialog="legalPrivacy" aria-label="Kapat">✕</button>
-  </div>
-  <div class="dialog-body">
-    <p><em>Son güncelleme: 1 Kasım 2026</em></p>
-    <h3>1. Veri Sorumlusu</h3>
-    <p>Ahmet Ejler<br>
-    E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
-    <h3>2. Toplanan Veriler</h3>
-    <ul><li>Discord Kullanıcı Kimliği (User ID)</li><li>Discord Sunucu Kimliği (Guild ID)</li><li>Komut kullanım kayıtları (zaman damgası, komut adı)</li><li>Teknik log verileri (IP adresi hariç)</li></ul>
-    <h3>3. İşleme Amaçları ve Hukuki Sebepler</h3>
-    <p>Verileriniz GDPR md. 6(1)(b) (sözleşmenin ifası) ve md. 6(1)(f) (meşru menfaat) hukuki sebeplerine dayanılarak işlenir.</p>
-    <h3>4. Veri Paylaşımı</h3>
-    <p>Verileriniz Discord Inc. (ABD) altyapısı üzerinden işlenir. ABD'ye aktarım GDPR md. 45-46 kapsamında Standart Sözleşme Hükümleri ile yapılır. Verileriniz üçüncü taraflara satılmaz.</p>
-    <h3>5. Saklama Süresi</h3>
-    <p>Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca saklanır. Bot çıkarıldığında sunucuya ait tüm veriler 30 gün içinde silinir.</p>
-    <h3>6. Haklarınız (GDPR)</h3>
-    <ul><li>Erişim (md. 15)</li><li>Düzeltme (md. 16)</li><li>Silme (md. 17)</li><li>Kısıtlama (md. 18)</li><li>Taşınabilirlik (md. 20)</li><li>İtiraz (md. 21)</li></ul>
-    <p>Başvurularınızı <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> üzerinden iletebilirsiniz. En geç 30 gün içinde yanıtlanır.</p>
-    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
-  </div>
-</dialog>
-
-<!-- ═══════════════ KULLANIM ŞARTLARI ═══════════════ -->
-<dialog id="legalTerms" class="legal-dialog" aria-labelledby="legalTermsTitle">
-  <div class="dialog-header">
-    <h2 id="legalTermsTitle">Kullanım Şartları</h2>
-    <button class="dialog-close" data-close-dialog="legalTerms" aria-label="Kapat">✕</button>
-  </div>
-  <div class="dialog-body">
-    <p><em>Son güncelleme: 1 Kasım 2026</em></p>
-    <h3>1. Kabul</h3>
-    <p>BetterBot'u sunucunuza ekleyerek bu şartları kabul etmiş sayılırsınız.</p>
-    <h3>2. Hizmet Tanımı</h3>
-    <p>BetterBot, Discord sunucuları için moderasyon, eğlence, kayıt ve bilgi komutları sunan ücretsiz bir bottur.</p>
-    <h3>3. Discord Uyumu</h3>
-    <p>Bot, Discord Inc.'in <a href="https://discord.com/terms" target="_blank" rel="noopener noreferrer">Kullanım Şartları</a> ve <a href="https://discord.com/guidelines" target="_blank" rel="noopener noreferrer">Topluluk Kuralları</a>'na uygun kullanılmalıdır.</p>
-    <h3>4. Kullanıcı Yükümlülükleri</h3>
-    <ul><li>Yasa dışı faaliyetler için kullanmamak</li><li>Altyapıya zarar vermeye çalışmamak</li><li>Spam/abuse yapmamak</li><li>13 yaş altı kullanıcılarla etkileşimde bulunmamak</li></ul>
-    <h3>5. Sorumluluğun Sınırlandırılması</h3>
-    <p>BetterBot "olduğu gibi" sunulur. Dolaylı, arızi veya sonuç olarak ortaya çıkan zararlardan sorumlu tutulamaz.</p>
-    <h3>6. Fikri Mülkiyet</h3>
-    <p>BetterBot adı, logosu ve kodu ilgili hak sahiplerine aittir. "Discord" markası Discord Inc.'e aittir.</p>
-    <h3>7. Uygulanacak Hukuk</h3>
-    <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda İstanbul mahkemeleri yetkilidir.</p>
-    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
-  </div>
-</dialog>
-
-<!-- ═══════════════ KVKK AYDINLATMA ═══════════════ -->
-<dialog id="legalKvkk" class="legal-dialog" aria-labelledby="legalKvkkTitle">
-  <div class="dialog-header">
-    <h2 id="legalKvkkTitle">KVKK Aydınlatma Metni</h2>
-    <button class="dialog-close" data-close-dialog="legalKvkk" aria-label="Kapat">✕</button>
-  </div>
-  <div class="dialog-body">
-    <p><em>6698 Sayılı Kanun md. 10 uyarınca hazırlanmıştır.</em></p>
-    <h3>1. Veri Sorumlusu</h3>
-    <p>Ahmet Ejler<br>
-    E-posta: <a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a></p>
-    <h3>2. İşlenen Veriler</h3>
-    <ul><li>Discord User ID</li><li>Discord Guild ID</li><li>Komut kullanım kayıtları</li><li>Bot içi tanımlı roller</li></ul>
-    <h3>3. İşleme Amaçları</h3>
-    <ul><li>Bot hizmetlerinin sağlanması</li><li>Moderasyon komutlarının çalıştırılması</li><li>Sunucu ayarlarının saklanması</li><li>Hata ayıklama ve iyileştirme</li></ul>
-    <h3>4. Hukuki Sebepler</h3>
-    <p>KVKK md. 5/2-c (sözleşmenin ifası) ve md. 5/2-f (meşru menfaat).</p>
-    <h3>5. Aktarım</h3>
-    <p>Veriler Discord Inc. (ABD) altyapısı üzerinden işlenir. Yurt dışına aktarım KVKK md. 9 kapsamında açık rızanıza veya standart sözleşme hükümlerine dayanır.</p>
-    <h3>6. Saklama Süresi</h3>
-    <p>Komut kayıtları 30 gün, sunucu ayarları hizmet kullanımı boyunca.</p>
-    <h3>7. KVKK md. 11 Haklarınız</h3>
-    <ul>
-      <li>İşlenip işlenmediğini öğrenme</li>
-      <li>Bilgi talep etme</li>
-      <li>Amacını öğrenme</li>
-      <li>Üçüncü kişileri bilme</li>
-      <li>Düzeltilmesini isteme</li>
-      <li>Silinmesini isteme</li>
-      <li>Bildirilmesini isteme</li>
-      <li>İtiraz etme</li>
-      <li>Zararın giderilmesini talep etme</li>
-    </ul>
-    <h3>8. Başvuru</h3>
-    <p><a href="mailto:betternetwork458@gmail.com">betternetwork458@gmail.com</a> · En geç 30 gün içinde yanıtlanır. KVKK Kurulu'na şikayet hakkınız saklıdır.</p>
-    <p><em>Bu metin şablon niteliğindedir. Yayına almadan önce bir hukuk uzmanına danışın.</em></p>
-  </div>
-</dialog>
-
-<!-- ═══════════════ ÇEREZ POLİTİKASI ═══════════════ -->
-<dialog id="legalCookies" class="legal-dialog" aria-labelledby="legalCookiesTitle">
-  <div class="dialog-header">
-    <h2 id="legalCookiesTitle">Çerez Politikası</h2>
-    <button class="dialog-close" data-close-dialog="legalCookies" aria-label="Kapat">✕</button>
-  </div>
-  <div class="dialog-body">
-    <h3>1. Çerez Nedir?</h3>
-    <p>Çerezler, ziyaret ettiğiniz web sitesi tarafından tarayıcınıza kaydedilen küçük metin dosyalarıdır.</p>
-    <h3>2. Kullandığımız Türler</h3>
-    <ul>
-      <li><strong>Zorunlu:</strong> Site işlevselliği için gereklidir.</li>
-      <li><strong>Analitik:</strong> Anonim kullanım analizi. Açık rıza gerekir.</li>
-      <li><strong>Pazarlama:</strong> Kişiselleştirilmiş içerik. Açık rıza gerekir.</li>
-    </ul>
-    <h3>3. Tercihlerinizi Yönetme</h3>
-    <p>Zorunlu çerezler dışındaki tüm çerezler varsayılan olarak <strong>kapalıdır</strong>.</p>
-    <h3>4. Yasal Dayanak</h3>
-    <p>Zorunlu çerezler KVKK md. 5/2-f, analitik ve pazarlama çerezleri KVKK md. 5/1 ve GDPR md. 6(1)(a) kapsamında açık rızanıza dayanır.</p>
   </div>
 </dialog>
 
