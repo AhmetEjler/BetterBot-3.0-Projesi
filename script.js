@@ -350,55 +350,103 @@ const isLowEndDevice = () => {
 })();
 
 /* ============================================================
-   13) TERMİNAL ANİMASYONU
+   13) TERMİNAL ANİMASYONU — v2.5 (zenginleştirilmiş)
    ============================================================ */
 (function setupTerminal() {
   const body = $('#terminalBody');
   if (!body) return;
 
-  const script = [
+  const bootLines = [
+    { text: 'BETTERBOT 2.0 · FORGE EDITION', type: 'banner' },
+    { text: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', type: 'banner-dim' },
+    { text: '[INIT] Sistem başlatılıyor...', type: 'info' },
+    { text: '[OK] Node.js v20.11.0 · discord.js v14.14.1', type: 'muted' },
+    { text: '[OK] WebSocket bağlantısı kuruldu (24ms)', type: 'success' },
+    { text: '[OK] 52.384 sunucu · 248.917 kullanıcı', type: 'success' },
+    { text: '[OK] 25 slash komutu senkronize edildi', type: 'success' },
+    { text: '[READY] Tüm sistemler hazır ✓', type: 'success' },
+  ];
+
+  const commands = [
     {
-      cmd: 'betterbot init --force',
+      cmd: 'ban @spam_hesap --reason "reklam" --delete 7d',
       out: [
-        { text: '→ Sistem başlatılıyor…', type: 'output' },
-        { text: '✓ Moderasyon modülü yüklendi', type: 'success' },
-        { text: '✓ Kayıt sistemi aktif', type: 'success' },
-        { text: '✓ Güvenlik katmanları devrede', type: 'success' },
+        { text: '→ Yetki kontrolü: ✓ Administrator', type: 'muted' },
+        { text: '✅ @spam_hesap yasaklandı', type: 'success' },
+        { text: '→ Son 7 günde 142 mesaj silindi', type: 'output' },
+        { text: '→ Log: #mod-logs · Vaka #4821', type: 'output' },
       ],
     },
     {
-      cmd: 'ban @spam_hesap --reason "reklam"',
+      cmd: 'mute @kullanıcı 10m --reason "spam"',
       out: [
-        { text: '✅ Kullanıcı başarıyla yasaklandı.', type: 'success' },
-        { text: '→ Log kanalına bildirildi: #mod-logs', type: 'output' },
+        { text: '⏱ @kullanıcı 10 dakika susturuldu', type: 'success' },
+        { text: '→ Bitiş: 10 dakika sonra', type: 'output' },
+        { text: '→ Log: #mod-logs · Vaka #4822', type: 'output' },
       ],
     },
     {
-      cmd: 'temizle 50',
+      cmd: 'reklam-ac #genel --strict',
       out: [
-        { text: '✅ 50 mesaj silindi.', type: 'success' },
-        { text: '→ Kanal: #genel', type: 'output' },
+        { text: '⚠ Kanal zaten korumalı', type: 'warning' },
+        { text: '→ Koruma seviyesi: STRICT', type: 'output' },
+        { text: '→ Filtreler: discord.gg · invite · http', type: 'muted' },
       ],
     },
     {
       cmd: 'ping',
       out: [
-        { text: '🏓 Pong! 32ms', type: 'success' },
-        { text: '→ WebSocket: 28ms · REST: 36ms', type: 'output' },
+        { text: '🏓 Pong!', type: 'success' },
+        { text: '→ WebSocket: 24ms · REST: 31ms', type: 'output' },
+        { text: '→ Shard: 2/4 · Uptime: 14g 6s', type: 'muted' },
       ],
     },
     {
-      cmd: 'kayıt-bilgi',
+      cmd: 'kayıt @yeni_üye --isim "Ahmet" --yaş 18',
       out: [
-        { text: '📋 Toplam kayıtlı: 1.284 üye', type: 'output' },
-        { text: '✓ Bugün: 42 · Bu hafta: 217', type: 'success' },
+        { text: '✓ @yeni_üye kayıt edildi', type: 'success' },
+        { text: '→ Rol: @Üye · İsim: Ahmet', type: 'output' },
+        { text: '→ Hoş geldin: #genel', type: 'output' },
+      ],
+    },
+    {
+      cmd: 'ticket-aç --konu "Bot çalışmıyor"',
+      out: [
+        { text: '🎫 Ticket #0427 oluşturuldu', type: 'success' },
+        { text: '→ Kanal: #ticket-0427', type: 'output' },
+        { text: '→ Yetkili: @Moderatör pinglendi', type: 'output' },
+      ],
+    },
+    {
+      cmd: 'kick @kullanıcı',
+      out: [
+        { text: '❌ Hata: Kullanıcı bulunamadı', type: 'error' },
+        { text: '→ Geçersiz ID veya kullanıcı ayrılmış', type: 'muted' },
+      ],
+    },
+    {
+      cmd: 'sunucu-bilgi',
+      out: [
+        { text: '📊 Test Server', type: 'info' },
+        { text: '→ Üye: 1.284 · Çevrimiçi: 342', type: 'output' },
+        { text: '→ Kanal: 24 · Rol: 18 · Boost: Lvl 1', type: 'output' },
+      ],
+    },
+    {
+      cmd: 'istatistik',
+      out: [
+        { text: '📈 Bot İstatistikleri', type: 'info' },
+        { text: '→ Komut (24s): 184.291', type: 'output' },
+        { text: '→ Sunucu: 52.384 · Kullanıcı: 248.917', type: 'output' },
+        { text: '→ Uptime: %99.97 (30 gün)', type: 'success' },
       ],
     },
     {
       cmd: 'yardım',
       out: [
-        { text: '📚 80+ komut · 6 kategori', type: 'output' },
-        { text: '→ /yardım ile kategorilere göz atın', type: 'output' },
+        { text: '📚 25 komut · 6 kategori', type: 'info' },
+        { text: '→ /moderasyon /eğlence /kayıt', type: 'output' },
+        { text: '→ /güvenlik /bilgi /yardım', type: 'output' },
       ],
     },
   ];
@@ -433,15 +481,6 @@ const isLowEndDevice = () => {
     body.scrollTop = body.scrollHeight;
   }
 
-  if (isLowMotion()) {
-    body.textContent = '';
-    script[0].out.forEach(l => appendLine(l.text, l.type));
-    appendPrompt(script[0].cmd);
-    return;
-  }
-
-  let idx = 0;
-
   function typeText(full, speed) {
     return new Promise(resolve => {
       const div = document.createElement('div');
@@ -473,25 +512,50 @@ const isLowEndDevice = () => {
     });
   }
 
-  async function runStep() {
-    const step = script[idx];
-    await typeText(step.cmd, 40);
-    await sleep(360);
+  // Performans modu: statik göster
+  if (isLowMotion()) {
+    body.textContent = '';
+    bootLines.forEach(l => appendLine(l.text, l.type));
+    const first = commands[0];
+    appendPrompt(first.cmd);
+    first.out.forEach(l => appendLine(l.text, l.type));
+    return;
+  }
+
+  async function runBoot() {
+    for (const line of bootLines) {
+      appendLine(line.text, line.type);
+      await sleep(180);
+    }
+    await sleep(900);
+    body.textContent = '';
+  }
+
+  async function runCommand(step) {
+    await typeText(step.cmd, 35);
+    await sleep(400);
     for (const line of step.out) {
       appendLine(line.text, line.type);
-      await sleep(300);
+      await sleep(240);
     }
-    await sleep(1800);
-    idx = (idx + 1) % script.length;
+    await sleep(1400);
     body.textContent = '';
-    runStep();
+  }
+
+  async function run() {
+    await runBoot();
+    let idx = 0;
+    while (true) {
+      await runCommand(commands[idx]);
+      idx = (idx + 1) % commands.length;
+    }
   }
 
   let started = false;
   function start() {
     if (started) return;
     started = true;
-    setTimeout(runStep, 3200);
+    setTimeout(run, 3000);
   }
 
   if (document.visibilityState === 'visible') start();
