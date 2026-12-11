@@ -1,12 +1,13 @@
 /* ============================================================
-   BetterBot 2.0 — Full Motion Edition v2.3
+   BetterBot 2.0 — Full Motion Edition v2.4
    ------------------------------------------------------------
-   • Cursor tamamen kaldırıldı → native imleç her zaman görünür
-   • Motion toggle navbar'a taşındı → footer'da değil
+   • Bilgi Merkezi (infoHub) stilleri eklendi (inline'dan taşındı)
+   • Cursor stilleri tamamen kaldırıldı — native imleç
+   • Motion toggle navbar'da, sıkışma düzeltmeleri yapıldı
    • 3 kademeli motion sistemi (Yüksek / Orta / Performans)
    • Sistem prefers-reduced-motion ayarı YOK SAYILIR
-   • Varsayılan: Orta (herkes animasyon görür)
-   • Magnetic + tilt CSS değişkenleriyle (hover çakışması YOK)
+   • Varsayılan: Orta
+   • infoHub için motion level entegrasyonu
    ============================================================ */
 
 @property --angle {
@@ -448,9 +449,6 @@ ul { list-style: none; }
 
 /* ============================================================
    MOTION TOGGLE — NAVBAR'DA KOMPAKT
-   ------------------------------------------------------------
-   Footer'da değil, navbar'da. Kullanıcı sağlık problemi için
-   anında görebilsin. Desktop'ta küçük, mobilde tam genişlik.
    ============================================================ */
 .motion-toggle {
   display: inline-flex;
@@ -464,7 +462,7 @@ ul { list-style: none; }
   flex-shrink: 0;
 }
 .motion-label-text {
-  display: none; /* navbar'da gizli — yer kazanmak için */
+  display: none;
 }
 .motion-segments {
   display: inline-flex;
@@ -1754,6 +1752,14 @@ ul { list-style: none; }
   transition: color 0.3s;
 }
 .faq details a:hover { color: var(--neon-purple); }
+.faq details code {
+  background: rgba(76, 201, 240, 0.1);
+  color: var(--neon-cyan);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
 
 /* ============================================================
    CTA
@@ -1858,6 +1864,7 @@ footer {
   color: var(--text-muted);
   transition: color 0.3s;
   position: relative;
+  cursor: pointer;
 }
 .footer-links a::after {
   content: '';
@@ -1881,6 +1888,270 @@ footer {
 .footer-content .disclaimer {
   font-size: 11px;
   color: rgba(100, 116, 139, 0.8);
+}
+
+/* ============================================================
+   BİLGİ MERKEZİ (infoHub) — NOT DEFTERİ STİLİ
+   ------------------------------------------------------------
+   Tek dialog, 6 sekme, ortada açılır, not defteri görünümü
+   ============================================================ */
+.info-hub {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(960px, 94vw);
+  width: 100%;
+  max-height: 90vh;
+  overflow: visible;
+  color: var(--text-main);
+}
+.info-hub::backdrop {
+  background: rgba(3, 6, 15, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.info-hub[open] { display: block; }
+
+.hub-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background: linear-gradient(135deg, #070d1f 0%, #0a1330 100%);
+  border: 1px solid rgba(76, 201, 240, 0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  height: min(80vh, 720px);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.7),
+    0 0 60px rgba(76,201,240,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  animation: hubIn 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes hubIn {
+  from { opacity: 0; transform: scale(0.96) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.hub-body::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 24px; bottom: 24px;
+  width: 10px;
+  background-image: radial-gradient(circle, rgba(76,201,240,0.6) 3px, transparent 4px);
+  background-size: 10px 32px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hub-menu {
+  background: linear-gradient(180deg, rgba(3,6,15,0.85), rgba(10,19,48,0.9));
+  border-right: 1px solid rgba(76,201,240,0.15);
+  padding: 28px 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.hub-brand {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-main);
+  padding: 0 8px 16px;
+  border-bottom: 1px solid rgba(76,201,240,0.12);
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hub-brand em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-cyan);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.hub-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hub-tab {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  position: relative;
+  border-left: 2px solid transparent;
+}
+.hub-tab:hover { color: var(--text-main); background: rgba(76,201,240,0.06); }
+.hub-tab.is-active {
+  color: var(--text-main);
+  background: rgba(76,201,240,0.1);
+  border-left-color: var(--neon-cyan);
+  font-weight: 600;
+}
+.hub-tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+}
+.hub-panels {
+  position: relative;
+  overflow-y: auto;
+  background:
+    linear-gradient(rgba(76,201,240,0.05) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, transparent 32px, rgba(236,72,153,0.15) 32px, rgba(236,72,153,0.15) 33px, transparent 33px) 0 0 / 100% 100%;
+  padding: 32px 40px 32px 52px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76,201,240,0.3) transparent;
+}
+.hub-panels::-webkit-scrollbar { width: 8px; }
+.hub-panels::-webkit-scrollbar-thumb {
+  background: rgba(76,201,240,0.3);
+  border-radius: 4px;
+}
+.hub-close {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  background: rgba(3,6,15,0.7);
+  border: 1px solid rgba(76,201,240,0.3);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.hub-close:hover {
+  background: rgba(236,72,153,0.15);
+  color: var(--neon-pink);
+  transform: rotate(90deg);
+}
+.hub-panel {
+  display: none;
+  animation: hubPanelIn 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.hub-panel.is-active { display: block; }
+@keyframes hubPanelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hub-panel h2 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+.hub-panel .hub-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-cyan);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(76,201,240,0.25);
+}
+.hub-panel h3 {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 22px 0 8px;
+  color: var(--text-main);
+}
+.hub-panel h3:first-of-type { margin-top: 0; }
+.hub-panel p { margin-bottom: 12px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+.hub-panel ul { list-style: none; padding: 0; margin: 0 0 14px; }
+.hub-panel ul li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.hub-panel ul li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--neon-cyan);
+  font-weight: 700;
+}
+.hub-panel a {
+  color: var(--neon-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s;
+}
+.hub-panel a:hover { color: var(--neon-purple); }
+.hub-panel em { color: var(--text-dim); font-size: 12px; }
+.hub-panel code {
+  background: rgba(76,201,240,0.1);
+  color: var(--neon-cyan);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.hub-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(76,201,240,0.05);
+  border: 1px solid rgba(76,201,240,0.2);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  text-decoration: none !important;
+  color: inherit;
+}
+.hub-contact-card:hover {
+  background: rgba(76,201,240,0.1);
+  border-color: rgba(76,201,240,0.4);
+  transform: translateY(-2px);
+}
+.hub-contact-icon {
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  border-radius: 12px;
+  color: var(--bg-dark);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.hub-contact-text { flex: 1; min-width: 0; }
+.hub-contact-text strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+.hub-contact-text span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  word-break: break-all;
 }
 
 /* ============================================================
@@ -1989,6 +2260,7 @@ footer {
   color: var(--neon-cyan);
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 .cookie-actions {
   display: flex;
@@ -2023,7 +2295,7 @@ footer {
 }
 
 /* ============================================================
-   LEGAL DIALOGS
+   LEGAL DIALOG (sadece cookieSettingsDialog için)
    ============================================================ */
 .legal-dialog {
   max-width: 720px;
@@ -2102,7 +2374,6 @@ footer {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.dialog-body em { color: var(--text-dim); font-size: 12px; }
 
 .dialog-actions {
   display: flex;
@@ -2137,7 +2408,6 @@ footer {
   white-space: nowrap;
 }
 
-/* ---- Switch ---- */
 .switch {
   position: relative;
   display: inline-block;
@@ -2267,10 +2537,29 @@ footer {
 .no-js .orb-core,
 .no-js .orb-ring,
 .no-js .marquee-track { animation: none !important; }
+.no-js .info-hub { display: none !important; }
 
 /* ============================================================
    RESPONSIVE
    ============================================================ */
+
+/* Motion toggle'ın navbar'da sıkışmasını önle */
+@media (max-width: 1100px) {
+  .nav-links > a:not(.btn-nav) {
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+  .motion-toggle { margin: 0 2px; }
+  .motion-seg {
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+  .btn-nav {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-container {
     grid-template-columns: 1fr;
@@ -2286,30 +2575,9 @@ footer {
 }
 
 @media (max-width: 900px) {
-  /* Motion toggle'ı mobil menüde tam genişlik yap */
-  .motion-toggle {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    margin: 12px 0;
-    padding: 8px;
-    border-radius: var(--radius-md);
-  }
-  .motion-label-text {
-    display: block;
-    margin: 0 0 6px;
-    text-align: center;
-    font-size: 10px;
-  }
-  .motion-segments {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-  }
-  .motion-seg {
-    text-align: center;
-    padding: 8px 6px;
-    font-size: 11px;
+  /* Motion toggle mobil menüde tam genişlik olacak — şimdilik gizle */
+  .nav-links > .motion-toggle {
+    display: none;
   }
 }
 
@@ -2344,6 +2612,38 @@ footer {
     border-bottom: 1px solid rgba(76, 201, 240, 0.08);
   }
   .nav-links > a:not(.btn-nav)::after { display: none; }
+
+  /* Motion toggle mobil menüde tam genişlik */
+  .nav-links > .motion-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin: 12px 0;
+    padding: 8px;
+    border-radius: var(--radius-md);
+  }
+  .nav-links > .motion-toggle .motion-label-text {
+    display: block;
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .nav-links > .motion-toggle .motion-segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .nav-links > .motion-toggle .motion-seg {
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
   .btn-nav {
     margin-top: 20px;
     text-align: center;
@@ -2390,22 +2690,61 @@ footer {
   }
   .dialog-header { padding: 16px 18px; }
   .dialog-body { padding: 18px; }
+
+  /* Bilgi Merkezi — mobilde tek kolon */
+  .hub-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: min(88vh, 780px);
+  }
+  .hub-menu {
+    padding: 16px 14px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(76,201,240,0.15);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .hub-brand { display: none; }
+  .hub-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .hub-tab {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .hub-tab.is-active { border-left: 0; border-bottom-color: var(--neon-cyan); }
+  .hub-tab.is-active::after { display: none; }
+  .hub-panels {
+    padding: 24px 20px 20px 28px;
+  }
+  .hub-body::before { display: none; }
+  .hub-close { top: 10px; right: 10px; }
+  .hub-panel h2 { font-size: 18px; }
 }
 
 @media (max-width: 480px) {
   .hero-container { padding: 0 16px; }
   .section-header { padding: 0 16px; }
   .terminal-body { min-height: 220px; font-size: 12px; padding: 14px; }
+  .hub-panel { font-size: 13px; }
+  .hub-panel h2 { font-size: 16px; }
+  .hub-contact-icon { width: 38px; height: 38px; font-size: 16px; }
 }
 
 /* ============================================================
-   MOTION SEVİYELERİ (Yüksek / Orta / Performans)
+   MOTION SEVİYELERİ
    ------------------------------------------------------------
-   html[data-motion="high"]   → hiçbir override yok (tam animasyon)
+   html[data-motion="high"]   → hiçbir override yok
    html[data-motion="medium"] → ağır katmanlar kapalı (VARSAYILAN)
-   html[data-motion="low"]    → minimal, sadece fade + renk + sayaç
-
-   :not(.no-js) prefix → JS yoksa bu kurallar uygulanmaz
+   html[data-motion="low"]    → minimal
    ============================================================ */
 
 /* ---------- ORTA MOD (varsayılan) ---------- */
@@ -2519,6 +2858,12 @@ html:not(.no-js)[data-motion="low"] .btn-secondary::before {
 html:not(.no-js)[data-motion="low"] .section-divider .divider-path {
   stroke-dashoffset: 0 !important;
   transition: none !important;
+}
+
+/* infoHub — Performans modunda animasyon kapat */
+html:not(.no-js)[data-motion="low"] .hub-body,
+html:not(.no-js)[data-motion="low"] .hub-panel.is-active {
+  animation: none !important;
 }
 
 /* ============================================================
