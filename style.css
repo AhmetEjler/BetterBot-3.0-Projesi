@@ -1015,6 +1015,31 @@ ul { list-style: none; }
 .term-success { color: var(--neon-mint); }
 .term-error { color: #f87171; }
 
+/* Yeni terminal çıktı tipleri */
+.term-banner {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 12px rgba(76, 201, 240, 0.6);
+  margin-bottom: 2px;
+}
+.term-banner-dim {
+  color: rgba(76, 201, 240, 0.3);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.term-info {
+  color: #60a5fa;
+}
+.term-warning {
+  color: #fbbf24;
+}
+.term-muted {
+  color: var(--text-dim);
+}
+
 /* ============================================================
    SCROLL HINT
    ============================================================ */
